@@ -1173,10 +1173,8 @@ When a choice is selected, its properties are displayed. Those properties are fr
 - the ``properties`` object when choices are specified in a GeoJSON file
 
 .. note::
-  Choices with invalid geometries are ignored. There will be no message displayed to a user when it happens.
-
-.. note::
-  The only appearance that can combine with selection from map is `quick`.
+  - Choices with invalid geometries are ignored. There will be no message displayed to a user when it happens.
+  - The only appearance that can combine with selection from map is `quick`.
 
 .. warning::
   The `map` appearance for selects is not available in Enketo.
