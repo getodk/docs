@@ -41,6 +41,23 @@ info:
 
     Here major and breaking changes to the API are listed by version.
 
+    ## ODK Central v2026.4
+
+    **Added**:
+
+    - `autosaveEnabled` boolean flag is added to [Forms](/central-api-form-management) APIs to allow enabling and disabling whether Web Forms stores submission data in the browser.
+    - The extended metadata responses of [GET /projects/:id/assignments/forms](/central-api-project-management/#seeing-all-form-assignments-within-a-project) and [GET /projects/:id/assignments/forms/:roleId](/central-api-project-management/#seeing-role-specific-form-assignments-within-a-project) now include a `tokenActive` boolean.
+    - The [Entity creation endpoint](/central-api-entity-management/#creating-and-updating-entities) now supports updating Entities in bulk, including in the same request as bulk creation.
+
+    **Changed**:
+
+    - The `entity.bulk.create` audit action has been renamed to `entity.bulk.upsert`, including in existing audit log entries.
+
+    **Fixed**:
+
+    - It is now possible to edit a submission even when the form state is `closed`. It can be edited via the [REST API](/central-api-submission-management/#updating-submission-data) or the [OpenRosa API](/central-api-openrosa-endpoints/#openrosa-form-submission-api). Previously, it was only possible to edit a submission when the form state was `open` or `closing`. ([getodk/central#1091](https://github.com/getodk/central/issues/1091))
+    - The OpenRosa [`formList`](/central-api-openrosa-endpoints/#openrosa-form-listing-api) now includes the Form version in the `<downloadUrl>` and `<manifestUrl>`. This prevents certain race conditions. ([getodk/central#2251](https://github.com/getodk/central/issues/2251))
+
     ## ODK Central v2026.3.1
 
     **Fixed**:
@@ -174,7 +191,7 @@ info:
     **Added**:
 
     - Bulk Entity Creation!
-      * The existing [Entity Create](/central-api-entity-management/#creating-entities) endpoint now also accepts a list of Entities to append to a Dataset.
+      * The existing [Entity Create](/central-api-entity-management/#creating-and-updating-entities) endpoint now also accepts a list of Entities to append to a Dataset.
       * The `uuid` property is no longer required and Central will generate a UUID for each new Entity if needed.
     - [Datasets (Entity Lists)](/central-api-dataset-management/#creating-datasets) and [Properties](/central-api-dataset-management/#adding-properties) can now be added via the API instead of only through Forms.
     - OData Data Document for requests of Submissions and Entities now allow use of `$orderby`.
@@ -182,7 +199,7 @@ info:
 
     **Changed**:
 
-    - The [Entity Create](/central-api-entity-management/#creating-entities) endpoint will now generate a UUID if the `uuid` parameter is not provided.
+    - The [Entity Create](/central-api-entity-management/#creating-and-updating-entities) endpoint will now generate a UUID if the `uuid` parameter is not provided.
 
 
     ## ODK Central v2023.5
@@ -233,7 +250,7 @@ info:
       * New endpoint [GET /projects/:id/datasets/:name/entities/:uuid/versions](/central-api-entity-management/#listing-versions) for listing the versions of an Entity.
       * New endpoint [GET /projects/:id/datasets/:name/entities/:uuid/diffs](/central-api-entity-management/#getting-changes-between-versions) for getting the changes between versions of an Entity.
       * New endpoint [GET /projects/:id/datasets/:name/entities/:uuid/audits](/central-api-entity-management/#entity-audit-log) for getting the server audit logs about a specific Entity.
-      * New endpoint [POST /projects/:id/datasets/:name/entities](/central-api-entity-management/#creating-entities) for creating an Entity from JSON.
+      * New endpoint [POST /projects/:id/datasets/:name/entities](/central-api-entity-management/#creating-and-updating-entities) for creating an Entity from JSON.
       * New endpoint [PATCH /projects/:id/datasets/:name/entities/:uuid](/central-api-entity-management/#updating-an-entity) for updating the data or label of an Entity.
       * New endpoint [DELETE /projects/:id/datasets/:name/entities/:uuid](/central-api-entity-management/#deleting-an-entity) for soft-deleting an Entity.
 
@@ -1020,6 +1037,7 @@ tags:
     * `entity.delete` when an Entity is deleted.
     * `entity.restore` when a deleted Entity is restored.
     * `entity.purge` when a deleted Entity is purged (ppermanently deleted).
+    * `entity.bulk.upsert` when Entities are created or updated in bulk.
     * `entity.bulk.delete` when Entities are deleted in bulk.
     * `entity.bulk.restore` when Entities are restored in bulk.
     * `config.set` when a system configuration is set.
@@ -3202,6 +3220,8 @@ paths:
         Returns a summary of all _Form-specific_ Assignments within this Project. This endpoint is meant to simplify the task of summarizing all Form permissions within a Project at a glance and in one transactional request. Because it is necessary to specify which Form each Assignment is attached to, returned results form this endpoint include an `xmlFormId` field.
 
         This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID and the Form reference remains a string ID.
+
+        Extended responses also include a `tokenActive` boolean indicating whether the Actor currently has an active token. This is `true` for App Users and Public Links unless they have been revoked. It is always `false` for other types of Actors.
       operationId: getProjectFormAssignments
       parameters:
       - name: projectId
@@ -3239,6 +3259,7 @@ paths:
                   deletedAt: 2018-04-18T23:42:11.406Z
                 xmlFormId: simple
                 roleId: 4
+                tokenActive: false
   /v1/projects/{projectId}/assignments/forms/{roleId}:
     get:
       tags:
@@ -3248,6 +3269,8 @@ paths:
         Like the [Form Assignments summary API](/central-api-form-management/#listing-all-form-assignments), but filtered by some `roleId`.
 
         This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID and the Form reference remains a string ID.
+
+        Extended responses also include a `tokenActive` boolean indicating whether the Actor currently has an active token. This is `true` for App Users and Public Links unless they have been revoked. It is always `false` for other types of Actors.
       operationId: getRoleSpecificProjectFormAssignments
       parameters:
       - name: projectId
@@ -3292,6 +3315,7 @@ paths:
                   deletedAt: 2018-04-18T23:42:11.406Z
                 xmlFormId: simple
                 roleId: 4
+                tokenActive: false
   /v1/projects/{projectId}/forms:
     get:
       tags:
@@ -9187,37 +9211,57 @@ paths:
     post:
       tags:
       - Entity Management
-      summary: Creating Entities
+      summary: Creating and Updating Entities
       description: |-
-        Creates one or more Entities in the Dataset.
-        
-        For creating **a single Entity**, the request body takes a JSON representation of the Entity, which has the following properties:
+        Creates and/or updates Entities in a Dataset.
 
-          1. A `data` object containing values for the user-defined Dataset properties. (Not all properties have to have values.)
-          2. A `label` property, which cannot be blank or an empty string. (This is used as a human-readable label in Forms that consume Entities.)
-          3. An optional `uuid` property. If the `uuid` is not specified, Central will generate a UUID for an Entity with the provided data and label.
-      
+        An Entity is represented by a JSON object with:
+
+        1. An optional `data` object containing values for user-defined Dataset properties. You do not need to include every property.
+        2. A `label`, which cannot be blank or empty if creating an Entity. Forms use it as a human-readable label. 
+        3. A `uuid` which is required for updating but optional for creating. If omitted during Entity creation, Central generates one.
+
+        All values in `data` must be strings.
+
         `
-          {
-            "label": "John Doe",
-            "data": {
-              "firstName": "John",
-              "age": "22"
-            }
+        {
+          "label": "John Doe",
+          "data": {
+            "firstName": "John",
+            "age": "22"
           }
+        }
         `
 
-        The value type of all properties is `string`.
+        ### Bulk creation and updates
 
-        For creating **multiple Entities** in bulk, the request body takes an array `entities` containing a list of Entity objects as described above. The bulk entity version also takes a `source` property with a required `name` field and optional `size`, for example to capture the filename and size of a bulk upload source.
+        To create Entities in bulk, include Entity objects in an `entities` array. Each Entity must have a non-blank `label`.
 
-        `
-          {
-            "entities": [...], "source": {"name": "file.csv", "size": 100}
-          }
-        `
+        To update Entities in bulk, include update objects in an `updates` array. Each update must include the `uuid` of an existing, non-deleted Entity in this Dataset. Include only the data properties you want to change; omitted properties and an omitted label remain unchanged. To unset a property, set it to an empty string. You cannot set the label to an empty string.
 
-        You can provide header `X-Action-Notes` to store the metadata about the request. The metadata can retrieved using [Entity Audit Log](/central-api-entity-management/#entity-audit-log)
+        A bulk request can include either `entities`, `updates` or both. Each UUID can appear only once per request, across both `entities` and `updates`.
+
+        The entire bulk operation is transactional: if any create or update fails, none of its changes are saved. A successful bulk request produces one `entity.bulk.upsert` audit event.
+
+        The `source` object is required for bulk requests and must include a `name`; it may also include a numeric `size` (for example, the size of the CSV file).
+
+        A bulk request has this structure:
+
+        ```
+        {
+          "entities": [...],
+          "updates": [...],
+          "source": { "name": "file.csv" }
+        }
+        ```
+
+        Bulk updates do not check a base version or resolve conflicts. To update a single Entity with a base version or resolve a conflict, use [Updating an Entity](/central-api-entity-management/#updating-an-entity).
+
+        You can provide the `X-Action-Notes` header to store metadata about the request. This metadata can be retrieved using [Entity Audit Log](/central-api-entity-management/#entity-audit-log).
+
+        ### Creating a single Entity
+
+        To create a single Entity, send the object shown above as the request body, not in an `entities` array.
       operationId: createEntity
       parameters:
       - name: projectId
@@ -9255,6 +9299,11 @@ paths:
                   data:
                     firstName: Amy
                     age: '38'
+              updates:
+                -
+                  uuid: 7ce94ea0-4bfc-4a80-8c39-7372ad980d91
+                  data:
+                    age: '39'
               source:
                 name: my_dataset.csv
                 size: 100
@@ -10178,17 +10227,17 @@ paths:
                   <xform>
                     <formID>basic</formID>
                     <name>basic</name>
-                    <version></version>
+                    <version>v1</version>
                     <hash>md5:a64817a5688dd7c17563e32d4eb1cab2</hash>
-                    <downloadUrl>https://your.odk.server/v1/projects/7/forms/basic.xml</downloadUrl>
-                    <manifestUrl>https://your.odk.server/v1/projects/7/forms/basic/manifest</manifestUrl>
+                    <downloadUrl>https://your.odk.server/v1/projects/7/forms/basic/versions/v1.xml</downloadUrl>
+                    <manifestUrl>https://your.odk.server/v1/projects/7/forms/basic/versions/v1/manifest</manifestUrl>
                   </xform>
                   <xform>
                     <formID>simple</formID>
                     <name>Simple</name>
-                    <version></version>
+                    <version>v2</version>
                     <hash>md5:</hash>
-                    <downloadUrl>https://your.odk.server/v1/projects/7/forms/simple.xml</downloadUrl>
+                    <downloadUrl>https://your.odk.server/v1/projects/7/forms/simple/versions/v2.xml</downloadUrl>
                   </xform>
                 </xforms>
   /v1/projects/{projectId}/submission:
@@ -12594,6 +12643,7 @@ components:
         - actor
         - xmlFormId
         - roleId
+        - tokenActive
       properties:
         actor:
           $ref: '#/components/schemas/Actor'
@@ -12606,6 +12656,10 @@ components:
           type: number
           example: 4
           description: The numeric Role ID being assigned.
+        tokenActive:
+          type: boolean
+          example: true
+          description: Whether the Actor currently has an active token. This is `true` for App Users and Public Links unless they have been revoked. It is always `false` for other types of Actors.
     Project:
       type: object
       required:
@@ -12869,6 +12923,8 @@ components:
           example: name
     EntityBulkSource:
       type: object
+      required:
+        - name
       properties:
         name:
           type: string
@@ -12878,7 +12934,7 @@ components:
           type: number
           description: Optional, meant to indicate filesize (in MB)
           example: 100
-      description: An object describing the source of this bulk create action.
+      description: An object describing the source of this bulk create or update action.
     EntityOdata:
       type: object
       properties:
@@ -12925,14 +12981,35 @@ components:
           $ref: '#/components/schemas/DataExample'
     EntityCreateBulk:
       type: object
+      required:
+        - source
       properties:
         entities:
           type: array
           items:
             $ref: '#/components/schemas/EntityCreateSingle'
-          description: A list of Entities
+          description: A list of Entities to create
+        updates:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntityBulkUpdate'
+          description: A list of Entities to update
         source:
           $ref: '#/components/schemas/EntityBulkSource'
+    EntityBulkUpdate:
+      type: object
+      required:
+        - uuid
+      description: An Entity update with a label, data, or both.
+      properties:
+        uuid:
+          type: string
+          description: The UUID of the Entity to update
+        label:
+          type: string
+          description: The updated label of the Entity
+        data:
+          $ref: '#/components/schemas/DataExample'
     DataExample:
       type: object
       properties:
@@ -13014,6 +13091,9 @@ components:
         webformsEnabled:
           type: boolean
           description: Enables use of ODK Web Forms instead of Enketo for filling Forms via web browsers.
+        autosaveEnabled:
+          type: boolean
+          description: Enables ODK Web Forms to store submission data in the browser.
     ExtendedForm:
       allOf:
         - $ref: '#/components/schemas/Form'
