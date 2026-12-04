@@ -1165,42 +1165,65 @@ type
 appearance
  ``map``
 
-.. warning::
-  The `map` appearance for selects is available in ODK Web Forms (added in Central v2025.3) but not in Enketo. See more about the available features of **select one from map** in Web Forms and best practices :ref:`here <web-forms-select-from-map>`.
-
- If Collect feels slow when creating the map or when selecting a choice, please describe what you are experiencing `on the forum <https://forum.getodk.org/c/support/6>`_. You can use a :ref:`choice filter <cascading-selects>` to reduce the number of choices that get mapped.
-
-.. note::
-    The only appearance that can combine with selection from map is `quick`.
-
 If the choices that you want users to select from are locations, you can display them on a map. Each choice must have a ``geometry`` property that specifies the choice's geometry (see :ref:`Specifying geometry for choices <specify-select-geometry>` for details). A choice list can include a mix of points, lines and shapes.
 
-.. image:: /img/form-question-types/select-from-map-point.*
-  :alt: Single select from map as displayed in the ODK Collect app on an Android phone. The question text is "Select a point" and it is displayed in a small top bar. Below that is a map with several markers. One of the markers is larger. At the bottom of the screen, there is information about the selected marker. Its label is "Restaurant Délicia". Several other properties are shown including `timestamp`, `version` and `amenity`. Below the properties, there is a rounded button with a save icon and the text "Select."
-  :class: device-screen-vertical
-
-.. image:: /img/form-question-types/select-from-map-polygon.*
-  :alt: Single select from map as displayed in the ODK Collect app on an Android phone. The question text is "Select a building to inspect" and it is displayed in a small top bar. Below that is a map with several buildings outlined in red with red shading. At the bottom of the screen, there is information about the selected building. Its label is "Elephant Care Center". Below the properties, there is a rounded button with a save icon and the text "Select."
-  :class: device-screen-vertical
-
-Select one from map behavior
-'''''''''''''''''''''''''''''
-
-When the map is first opened, it centers on the device's current location. There are buttons on the right to recenter on the current location and to show all available points.
-
-Point choices are represented by map markers (:fa:`map-marker`). Tapping on a marker increases its size.
-
-Line and polygon choices are represented by teal lines. Polygons are filled with translucent teal and can be selected by tapping anywhere inside them.
-
-.. note::
-    Choices with invalid geometries are ignored. There will be no message displayed to a user when it happens.
-
-When a choice is selected, its properties are displayed at the bottom of the screen. Those properties are from:
+When a choice is selected, its properties are displayed. Those properties are from:
 
 - additional columns when choices are specified the **choices** tab or an :ref:`external CSV file <selects-from-csv>`
 - the ``properties`` object when choices are specified in a GeoJSON file
 
-Under the choice label, there is a button to save the currently-selected feature to the form.
+.. note::
+  Choices with invalid geometries are ignored. There will be no message displayed to a user when it happens.
+
+.. note::
+  The only appearance that can combine with selection from map is `quick`.
+
+.. warning::
+  The `map` appearance for selects is not available in Enketo.
+
+.. tabs::
+
+  .. group-tab:: Collect
+
+    .. image:: /img/form-question-types/select-from-map-point.*
+      :alt: Single select from map as displayed in the ODK Collect app on an Android phone. The question text is "Select a point" and it is displayed in a small top bar. Below that is a map with several markers. One of the markers is larger. At the bottom of the screen, there is information about the selected marker. Its label is "Restaurant Délicia". Several other properties are shown including `timestamp`, `version` and `amenity`. Below the properties, there is a rounded button with a save icon and the text "Select."
+      :class: device-screen-vertical
+
+    .. image:: /img/form-question-types/select-from-map-polygon.*
+      :alt: Single select from map as displayed in the ODK Collect app on an Android phone. The question text is "Select a building to inspect" and it is displayed in a small top bar. Below that is a map with several buildings outlined in red with red shading. At the bottom of the screen, there is information about the selected building. Its label is "Elephant Care Center". Below the properties, there is a rounded button with a save icon and the text "Select."
+      :class: device-screen-vertical
+
+    When the map is first opened, it centers on the device's current location. There are buttons on the right to recenter on the current location and to show all available points.
+
+    Point choices are represented by map markers (:fa:`map-marker`). Tapping on a marker increases its size.
+
+    Line and polygon choices are represented by teal lines. Polygons are filled with translucent teal and can be selected by tapping anywhere inside them.
+
+    When a choice is selected, its properties are displayed at the bottom of the screen. Under the choice label, there is a button to save the currently-selected feature to the form.
+
+    If there is an :doc:`offline layer <collect-offline-maps>` specified, it will be displayed under the mapped choices.
+
+    .. tip::
+      If Collect feels slow when creating the map or when selecting a choice, please describe what you are experiencing `on the forum <https://forum.getodk.org/c/support/6>`_. You can use a :ref:`choice filter <cascading-selects>` to reduce the number of choices that get mapped.
+
+  .. group-tab:: Web Forms
+
+    .. versionadded:: v2025.3.0
+
+    .. image:: /img/web-forms/select-one-from-map.*
+      :alt: Select one from map in Web Forms
+
+    The map uses OpenStreetMap as the base layer and supports zooming, panning, and tapping features to view details and make a selection.
+
+    When a choice is selected, its properties are displayed in a compact popup. Keep the list of properties concise and easy to read.
+
+    Support for combining with the ``quick`` appearance was added in v2026.3.0.
+
+    The following features are not supported yet:
+
+    - Offline tiles
+    - Map layer customization (e.g., switching to Google Maps or Mapbox, terrain or satellite views)
+    - :ref:`Style properties <select-from-map-style>` for points (``marker-color`` and ``marker-symbol``), lines (``stroke`` and ``stroke-width``) and shapes (``stroke``, ``stroke-width``, and ``fill``)
 
 Choice properties
 ''''''''''''''''''
@@ -1214,6 +1237,9 @@ Style properties
 ''''''''''''''''
 
 There are special properties that can be used to style different choices:
+
+.. note::
+  Style properties are not supported yet in Web Forms.
 
 - Points
 
@@ -1232,8 +1258,6 @@ There are special properties that can be used to style different choices:
   - **fill**: a valid long or short hex color representing the interior color of a polygon (e.g. ``#aaccee`` or ``#ace``). It is displayed with transparency that can't be configured.
 
 If your geospatial data comes from an external source, you can :ref:`customize the label and underlying value <customizing-label-and-value>`.
-
-If there is an :doc:`offline layer <collect-offline-maps>` specified, it will be displayed under the mapped choices.
 
 .. _image-map-select:
 
