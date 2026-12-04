@@ -158,20 +158,20 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
         #. Follow the :ref:`standard upgrade instructions <central-upgrade-steps>`. The database upgrade will happen automatically.
    
      .. tab:: Custom database
-       #. **Back up your database**. Take a snapshot or create a full backup of your database before proceeding. Make sure you know how to restore it if the upgrade fails.
-
        #. **Find instructions for upgrading your database server to PostgreSQL 18**. Here are instructions for some popular fully-managed options:
    
           * `DigitalOcean <https://docs.digitalocean.com/products/databases/postgresql/how-to/upgrade-version/>`_
           * `Amazon <https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process>`_
           * `Azure <https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-major-version-upgrade>`_
-   
+
        #. **Stop Central**. This prevents Central from accessing the database while it is being upgraded.
    
           .. code-block:: bash
    
             $ docker compose stop
-   
+
+       #. **Back up your database**. Take a snapshot or create a full backup of your database before proceeding. Make sure you know how to restore it if the upgrade fails.
+
        #. **Upgrade your database server**. We recommend using the latest point release of PostgreSQL 18 that is available.
 
        #. **Upgrade extensions**. Run the following SQL commands inside your database.
