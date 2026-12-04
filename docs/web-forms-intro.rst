@@ -163,21 +163,7 @@ If you would like to display one choice with image per row, as is the default fo
 Select one from map
 ~~~~~~~~~~~~~~~~~~~
 
-.. versionadded:: v2025.3.0
-
-The :ref:`select one from map question type <select-from-map>` allows users to select an option from choices displayed on a map. Each choice must include a ``geometry`` column in the ``choices`` sheet. The map uses OpenStreetMap as the base layer and supports zooming, panning, and tapping features to view details and make a selection.
-
-.. image:: /img/web-forms/select-one-from-map.*
-  :alt: Select one from map in Web Forms
-
-When defining properties, keep the list concise and easy to read, as it appears in a compact popup on selection.
-
-The following features are not supported yet:
-
-- The ``quick`` appearance
-- Offline tiles
-- Map layer customization (e.g., switching to Google Maps or Mapbox, terrain or satellite views)
-- Custom styling for points (``marker-color`` and ``marker-symbol``), lines (``stroke`` and ``stroke-width``) and shapes (``stroke``, ``stroke-width``, and ``fill``)
+Web Forms supports the ``map`` appearance for selects. See the Web Forms tab of the :ref:`select one from map question type <select-from-map>` for how it behaves and which features are not supported yet.
 
 Annotate, draw, and signature
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
