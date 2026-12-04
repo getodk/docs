@@ -114,10 +114,10 @@ Version-specific upgrade instructions
 Upgrading to Central v2026.4
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To use Google Maps in Web Forms, update your .env file as described :ref:`here <central-install-digital-ocean-google-maps>`.
+To use Google Maps in Web Forms, update your ``.env`` file as described :ref:`here <central-install-digital-ocean-google-maps>`.
 
 .. warning::
-  This upgrade may take considerably longer than a typical update because it requires reindexing the database. If your server has a slow database or a large number of Entities or submissions, plan for up to several hours of downtime.
+  This upgrade may take considerably longer than a typical update because it requires re-indexing the database. If your server has a slow database or a large number of Entities or submissions, plan for up to several hours of downtime.
 
   Do not restart your server or Docker, or interrupt the database upgrade, even if there appears to be no progress. Interrupting the upgrade may require restoring from a backup.
 
