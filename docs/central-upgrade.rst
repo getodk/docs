@@ -15,6 +15,7 @@ To upgrade, start by reviewing upgrade notes for all versions between your curre
 Upgrade notes
 -------------
 
+* :ref:`Central v2026.4 <central-upgrade-2026.4>`: upgrade to PostgreSQL 18, configure Google Maps if desired
 * Central v2026.3: no upgrade notes
 * :ref:`Central v2026.2 <central-upgrade-2026.2>`: special instructions if you use direct backups via API or build frontend from source
 * :ref:`Central v2026.1 <central-upgrade-2026.1>`: plan for longer than usual downtime, update ``.env`` if you need to configure custom database SSL
@@ -99,12 +100,96 @@ You'll be asked to confirm the removal of all dangling images. Agree by typing t
 
 .. code-block:: bash
 
-  $ docker compose stop && docker compose up --detach
+  $ docker compose stop && docker compose up -d
+
+7. Once the upgrade is complete, log into Central and verify that you can access your projects, forms, submissions, and Entities. We recommend retaining your backup until you have verified that Central is functioning normally.
 
 .. _version-specific-instructions:
 
 Version-specific upgrade instructions
 --------------------------------------
+
+.. _central-upgrade-2026.4:
+
+Upgrading to Central v2026.4
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To use Google Maps in Web Forms, update your .env file as described :ref:`here <central-install-digital-ocean-google-maps>`.
+
+.. warning::
+  This upgrade may take considerably longer than a typical update because it requires reindexing the database. If your server has a slow database or a large number of Entities or submissions, plan for up to several hours of downtime.
+
+  Do not restart your server or Docker, or interrupt the database upgrade, even if there appears to be no progress. Interrupting the upgrade may require restoring from a backup.
+
+  We strongly recommend taking a snapshot of your server before upgrading.
+
+This version requires PostgreSQL 18 to run. If you use the default database setup, PostgreSQL and its extensions will be upgraded automatically. If you don't use the default database setup, you will need to upgrade your database and extensions yourself *before* you start the regular upgrade process.
+
+#. **Log into your server**. If you used our :doc:`DigitalOcean installation steps <central-install-digital-ocean>`, we suggest reviewing the section :ref:`central-install-digital-ocean-build` as a reminder, or if you can't remember your password to start at the top of that section to reset your password.
+
+#. **Go to the Central folder**.
+
+   .. code-block:: bash
+
+     $ cd central
+
+#. **Determine whether the server you are upgrading is using a custom database** (e.g. externally hosted on Azure, AWS, etc.) or the default one:
+
+   .. code-block:: bash
+
+     $ grep PGHOST .env
+
+   If you get nothing back or there's nothing after the ``=``, you are using the default database. If ``PGHOST`` is set to any value, you are using a custom database server.
+
+#. **Upgrade your database** according to your database type.
+
+   .. tabs::
+   
+     .. tab:: Default database
+   
+        #. **Check that you have at least 2 GB available.** The PostgreSQL 18 upgrade is performed in place and does not require duplicating your database. However, additional disk space is needed to complete the upgrade and rebuild database indexes. Servers with large databases may require significantly more than 2 GB of available disk space. As always, back up your data before upgrading. You can run the following command and look at the ``Avail`` column:
+   
+           .. code-block:: bash
+   
+              $ df -h "$(docker info --format '{{.DockerRootDir}}')"
+   
+           *If you don't have enough space,* **stop here** and resume when you have increased the disk space available. You may achieve this by clearing out data you don't need (e.g., logs) or by increasing the total disk space available.
+
+        #. Follow the :ref:`standard upgrade instructions <central-upgrade-steps>`. The database upgrade will happen automatically.
+   
+     .. tab:: Custom database
+       #. **Back up your database**. Take a snapshot or create a full backup of your database before proceeding. Make sure you know how to restore it if the upgrade fails.
+
+       #. **Find instructions for upgrading your database server to PostgreSQL 18**. Here are instructions for some popular fully-managed options:
+   
+          * `DigitalOcean <https://docs.digitalocean.com/products/databases/postgresql/how-to/upgrade-version/>`_
+          * `Amazon <https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process>`_
+          * `Azure <https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-major-version-upgrade>`_
+   
+       #. **Stop Central**. This prevents Central from accessing the database while it is being upgraded.
+   
+          .. code-block:: bash
+   
+            $ docker compose stop
+   
+       #. **Upgrade your database server**. We recommend using the latest point release of PostgreSQL 18 that is available.
+
+       #. **Upgrade extensions**. Run the following SQL commands inside your database.
+
+          .. code-block:: postgresql
+
+            ALTER EXTENSION citext UPDATE TO '1.8';
+            ALTER EXTENSION pg_trgm UPDATE TO '1.6';
+
+       #. **Perform post-upgrade maintenance**. Follow the maintenance instructions provided by your database provider and PostgreSQL's upgrade documentation, including any required index rebuilds and collation version updates.
+
+       #. **Refresh database statistics**. Run the following SQL command to ensure the query planner has up-to-date statistics.
+   
+          .. code-block:: postgresql
+   
+            ANALYZE VERBOSE;
+   
+       #. Once you have verified your database is running PostgreSQL 18 and is functional, follow the :ref:`standard upgrade instructions <central-upgrade-steps>`.
 
 .. _central-upgrade-2026.2:
 
@@ -147,7 +232,7 @@ The following commands do not cause any user downtime, but they must be run one 
    .. code-block:: bash
 
      $ docker exec -it central-postgres14-1 psql -U odk -W odk \
-           -c "REINDEX TABLE CONCURRENTLY public.roles"
+     $ -c "REINDEX TABLE CONCURRENTLY public.roles"
 
    Note: the default database password is ``odk`` but you may have set a different one.
 
@@ -156,14 +241,14 @@ The following commands do not cause any user downtime, but they must be run one 
    .. code-block:: bash
 
      $ docker exec -it central-postgres14-1 psql -U odk -W odk \
-          -c "REINDEX TABLE CONCURRENTLY public.entity_defs"
+     $ -c "REINDEX TABLE CONCURRENTLY public.entity_defs"
 
 #. Rebuild the index for the ``audits`` table
 
    .. code-block:: bash
 
      $ docker exec -it central-postgres14-1 psql -U odk -W odk \
-          -c "REINDEX TABLE CONCURRENTLY public.audits"
+     $ -c "REINDEX TABLE CONCURRENTLY public.audits"
 
 .. _central-upgrade-2025.3:
 
@@ -202,7 +287,7 @@ If you make changes to your ``.env`` file or your SSL certificates to configure 
 .. code-block:: bash
 
    $ docker compose stop
-   $ docker compose up --detach
+   $ docker compose up -d
 
 2. Files can be stored in S3-compatible storage
 ************************************************
@@ -556,7 +641,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
    
           .. code-block:: bash
    
-               $ docker compose up --detach
+               $ docker compose up -d
    
        #. **Log into the web interface and do some quick spot checks.** For example, verify that submission counts and latest submission dates look right and try a data export.
    
@@ -763,7 +848,7 @@ To build from source:
 
    .. code-block:: bash
 
-     $ docker compose stop && docker compose up --detach
+     $ docker compose stop && docker compose up -d
 
 Each time you upgrade Central, you will also need to update the frontend source to the matching release before rebuilding. For example, if you are upgrading to Central v2026.3:
 
