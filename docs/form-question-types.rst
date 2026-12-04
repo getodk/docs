@@ -1503,7 +1503,7 @@ type
 appearance
   *none*
 
-Captures the current geolocation from the device. The location is displayed in degrees-minutes-seconds (DMS) notation and is stored in `decimal degrees <https://en.wikipedia.org/wiki/Decimal_degrees>`_ with altitude and accuracy. Learn more about the format of resulting data in :ref:`the location widgets section <location-widgets>`.
+Captures the current geolocation from the device. The location is displayed and stored in `decimal degrees <https://en.wikipedia.org/wiki/Decimal_degrees>`_ with altitude and accuracy. Learn more about the format of resulting data in :ref:`the location widgets section <location-widgets>`.
 
 This question type shows a dialog with the current accuracy and lets the data collector decide when to capture the point. For capturing location without data collector intervention, see :ref:`start-geopoint <metadata-start-geopoint>`. For a geopoint with a user-selected location, see :ref:`placement-map <placement-map-widget>`.
 
