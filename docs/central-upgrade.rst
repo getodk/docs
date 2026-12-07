@@ -114,16 +114,14 @@ Version-specific upgrade instructions
 Upgrading to Central v2026.4
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To use Google Maps in Web Forms, update your ``.env`` file as described :ref:`here <central-install-digital-ocean-google-maps>`.
-
 .. warning::
-  This upgrade may take considerably longer than a typical update because it requires re-indexing the database. If your server has a slow database or a large number of Entities or submissions, plan for up to several hours of downtime.
+  As always, we strongly recommend taking a snapshot of your server before upgrading.
 
-  Do not restart your server or Docker, or interrupt the database upgrade, even if there appears to be no progress. Interrupting the upgrade may require restoring from a backup.
+  This upgrade may take considerably longer than usual because it requires re-indexing the database. If your server is slow or has a large number of Entities or submissions, plan for several hours of downtime.
 
-  We strongly recommend taking a snapshot of your server before upgrading.
+  Even if there appears to be no progress, do not restart your server or Docker or interrupt the database upgrade. Interruptions may leave your install in an unusable state, requiring a restore from backup.
 
-This version requires PostgreSQL 18 to run. If you use the default database setup, PostgreSQL and its extensions will be upgraded automatically. If you don't use the default database setup, you will need to upgrade your database and extensions yourself *before* you start the regular upgrade process.
+This version of Central requires PostgreSQL 18 to run. If you use the default database setup, PostgreSQL and its extensions will be upgraded automatically. If you don't use the default database setup, you will need to upgrade your database and extensions yourself *before* you start the regular upgrade process.
 
 #. **Log into your server**. If you used our :doc:`DigitalOcean installation steps <central-install-digital-ocean>`, we suggest reviewing the section :ref:`central-install-digital-ocean-build` as a reminder, or if you can't remember your password to start at the top of that section to reset your password.
 
@@ -133,7 +131,7 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
 
      $ cd central
 
-#. **Determine whether the server you are upgrading is using a custom database** (e.g. externally hosted on Azure, AWS, etc.) or the default one:
+#. **Determine whether the server you are upgrading is using a custom database** (e.g. externally hosted on AWS, Azure, etc.) or the default one:
 
    .. code-block:: bash
 
@@ -146,19 +144,27 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
    .. tabs::
    
      .. tab:: Default database
-   
-        #. **Check that you have at least 2 GB available.** The PostgreSQL 18 upgrade is performed in place and does not require duplicating your database. However, additional disk space is needed to complete the upgrade and rebuild database indexes. Servers with large databases may require significantly more than 2 GB of available disk space. As always, back up your data before upgrading. You can run the following command and look at the ``Avail`` column:
-   
-           .. code-block:: bash
-   
-              $ df -h "$(docker info --format '{{.DockerRootDir}}')"
-   
-           *If you don't have enough space,* **stop here** and resume when you have increased the disk space available. You may achieve this by clearing out data you don't need (e.g., logs) or by increasing the total disk space available.
 
-        #. Follow the :ref:`standard upgrade instructions <central-upgrade-steps>`. The database upgrade will happen automatically.
+       #. **Check that you have enough free disk space.** The database upgrade needs space to rebuild indexes. We recommend having at least half the size of your PostgreSQL data directory available as free disk space.
+          
+          To check the size of your data directory, run:
+
+          .. code-block:: bash
+
+            $ docker compose exec postgres14 du -sh /var/lib/odk/postgresql/14/data
+
+          To check your free disk space, run the following and look at the ``Avail`` column:
+
+          .. code-block:: bash
+
+            $ df -h "$(docker info --format '{{.DockerRootDir}}')"
+
+          If you don't have least half the size of your PostgreSQL data directory free, stop and resume once you've freed up enough space.
+
+       #. Follow the :ref:`standard upgrade instructions <central-upgrade-steps>`. The database upgrade will happen automatically.
    
      .. tab:: Custom database
-       #. **Find instructions for upgrading your database server to PostgreSQL 18**. Here are instructions for some popular fully-managed options:
+       #. **Find instructions for upgrading your database to PostgreSQL 18**. Here are instructions for some popular fully-managed options:
    
           * `DigitalOcean <https://docs.digitalocean.com/products/databases/postgresql/how-to/upgrade-version/>`_
           * `Amazon <https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_UpgradeDBInstance.PostgreSQL.html#USER_UpgradeDBInstance.PostgreSQL.MajorVersion.Process>`_
@@ -170,7 +176,7 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
    
             $ docker compose stop
 
-       #. **Back up your database**. Take a snapshot or create a full backup of your database before proceeding. Make sure you know how to restore it if the upgrade fails.
+       #. **Back up your database**. Take a snapshot or backup of your database before proceeding. Make sure you know how to restore it if the upgrade fails.
 
        #. **Upgrade your database server**. We recommend using the latest point release of PostgreSQL 18 that is available.
 
@@ -181,8 +187,6 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
             ALTER EXTENSION citext UPDATE TO '1.8';
             ALTER EXTENSION pg_trgm UPDATE TO '1.6';
 
-       #. **Perform post-upgrade maintenance**. Follow the maintenance instructions provided by your database provider and PostgreSQL's upgrade documentation, including any required index rebuilds and collation version updates.
-
        #. **Refresh database statistics**. Run the following SQL command to ensure the query planner has up-to-date statistics.
    
           .. code-block:: postgresql
@@ -190,6 +194,12 @@ This version requires PostgreSQL 18 to run. If you use the default database setu
             ANALYZE VERBOSE;
    
        #. Once you have verified your database is running PostgreSQL 18 and is functional, follow the :ref:`standard upgrade instructions <central-upgrade-steps>`.
+
+
+Enabling Google Maps in Web Forms
+*********************************
+
+Web Forms now support Google Maps, giving users access to satellite imagery, terrain maps, and place and address search. To enable Google Maps, update your ``.env`` file as described :ref:here <central-install-digital-ocean-google-maps>.
 
 .. _central-upgrade-2026.2:
 
