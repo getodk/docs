@@ -563,7 +563,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
 
         .. code-block:: bash
 
-          $ git stash
+          $ (umask 022 && git stash)
 
 
 #. **Determine whether the server you are upgrading is using a custom database** (e.g. externally hosted on Azure, AWS, etc.) or the default one:
@@ -612,7 +612,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
 
           .. code-block:: bash
 
-             $ git stash pop
+             $ (umask 022 && git stash pop)
 
        #. **Build from the latest code you just fetched.**
    
@@ -855,6 +855,6 @@ Each time you upgrade Central, you will also need to update the frontend source 
 .. code-block:: bash
 
    $ cd central/client
-   $ git stash
+   $ (umask 022 && git stash)
    $ (umask 022 && git pull)
    $ (umask 022 && git checkout v2026.3.0)
