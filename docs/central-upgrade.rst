@@ -836,7 +836,7 @@ To build from source:
 
      FRONTEND_BUILD_MODE=source
 
-#. Make sure you have a folder named ``client`` with the Central frontend source in your ``central`` directory. If you are upgrading from a version prior to v2026.2, it will already be there. If you are installing a new version, you will need to ``git clone https://github.com/getodk/central-frontend/ client`` from your ``central`` directory.
+#. Make sure you have a folder named ``client`` with the Central frontend source in your ``central`` directory. If you are upgrading from a version prior to v2026.2, it will already be there. If you are installing a new version, you will need to ``(umask 022 && git clone https://github.com/getodk/central-frontend/ client)`` from your ``central`` directory.
 
 #. Build
 
