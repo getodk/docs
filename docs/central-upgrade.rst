@@ -65,7 +65,7 @@ Upgrade steps
 
 .. note::
 
-  If you've made local changes you want to keep, run ``git stash``, then ``(umask 022 && git pull)``, and then ``git stash pop``. This temporarily saves your changes, gets the latest code from ODK, then reapplies your changes.
+  If you've made local changes you want to keep, run ``(umask 022 && git stash && git pull && git stash pop)``. This temporarily saves your changes, gets the latest code from ODK, then reapplies your changes.
 
 3. **Get the latest server**.
 
@@ -857,4 +857,4 @@ Each time you upgrade Central, you will also need to update the frontend source 
    $ cd central/client
    $ git stash
    $ (umask 022 && git pull)
-   $ git checkout v2026.3.0
+   $ (umask 022 && git checkout v2026.3.0)
