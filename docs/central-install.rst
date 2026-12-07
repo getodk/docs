@@ -85,7 +85,7 @@ Before installing Central on your server, you need to install Docker and Docker 
 
 2. `Install Docker Compose <https://docs.docker.com/compose/install/>`_. 
 
-After installing Docker and Docker Compose you can follow our DigitalOcean instructions from running ``umask 022 && git clone https://github.com/getodk/central``. Continue with the DigitalOcean instructions for logging into Central.
+After installing Docker and Docker Compose you can follow our DigitalOcean instructions from running ``(umask 022 && git clone https://github.com/getodk/central)``. Continue with the DigitalOcean instructions for logging into Central.
 
 Finally, :ref:`configure an e-mail service <central-install-digital-ocean-custom-mail>` such as `Amazon SES <https://docs.aws.amazon.com/ses/latest/DeveloperGuide/send-email-smtp.html>`_ because Amazon restricts emails sent from EC2.
 
@@ -95,4 +95,4 @@ We strongly recommend using Linux, preferably the latest Ubuntu Server LTS, as t
 
 If you wish to use Windows as the host, it's a good idea to read through the :doc:`instructions we've provided <central-install-digital-ocean>` for DigitalOcean, as many of the steps remain the same or similar.
 
-The major differences are that you'll first need to install Git, Node.js, Docker, and Docker Compose. You'll also need to clone the Central repository with the correct line endings: ``umask 022 && git clone -c core.autocrlf=false https://github.com/getodk/central``.
+The major differences are that you'll first need to install Git, Node.js, Docker, and Docker Compose. You'll also need to clone the Central repository with the correct line endings: ``git clone -c core.autocrlf=false https://github.com/getodk/central``.
