@@ -30,11 +30,7 @@ To give you a quick sense of the end-to-end process, below is a video that shows
 
 First, some definitions: each item that gets managed by an ODK workflow is called an **Entity**. Entities can be physical (e.g., a tree) or abstract (e.g., a site visit). Entities of the same type are organized in **Entity Lists**.
 
-.. note::
-
-   In Central versions prior to v2023.4, Entity Lists were called Datasets.
-
-Next, a new feature. You can now tell Central that some of your incoming Submission data should create Entities in an Entity List created and managed for you by Central. This Entity List can then be attached by that name to your follow-up Forms, exactly like you would manually attach a :doc:`CSV document <form-datasets>`. You can attach an Entity List to any number of Forms, even to a registration Form.
+You can tell Central that some of your incoming Submission data should create Entities in an Entity List created and managed for you by Central. This Entity List can then be attached by that name to your follow-up Forms, exactly like you would manually attach a :doc:`CSV document <form-datasets>`. You can attach an Entity List to any number of Forms, even to a registration Form.
 
 .. image:: /img/central-entities/intro-diagram.png
 
@@ -52,24 +48,12 @@ Roadmap and limitations
 .. seealso::
   :ref:`Details about limitations <entities-intro-limitations>`
 
-Entities are a big new concept that open up a lot of new possibilities. While we think many workflows can benefit from Entities today, they have some limitations that you should be aware of.
+Entities open up a lot of new possibilities. While we think many workflows can benefit from Entities today, they have some limitations that you should be aware of:
 
-What's available now:
-
-- Create an Entity with a registration Form (automatically or after project manager approval)
-- Use multiple different registration Forms targeting the same Entity List (e.g., registration at school vs. registration at home)
-- Use or update Entities in one or more follow-up Forms
-- Create or update Entities offline using Collect v2024.3 or later
-- Create or update multiple Entities with a single submission using Central v2025.4.3 and Collect v2026.1.0
-- Bulk create many Entities by uploading a .csv data file into an existing Entity List
-- Download Entities into Power BI, Excel, Python, and R
-
-Important limitations:
-
-- All devices will always download all Entities which may be a privacy concern
+- If any Entity is updated in the set that is accessible by the user, the entire set is downloaded again
 - Entity properties may only be strings. Submission values saved to an Entity are converted to strings.
 
-We expect all of these limitations to be addressed over time. The roadmap at `getodk.org/roadmap <https://getodk.org/roadmap>`_ has what we're working on now and what's coming next.
+The roadmap at `getodk.org/roadmap <https://getodk.org/roadmap>`_ has what we're working on now and what's coming next.
 
 .. _central-entities-quick-start:
 
@@ -166,31 +150,36 @@ You can also try a follow-up Form Draft by manually creating a CSV of sample Ent
 
 .. _central-entities-upload:
 
-Importing CSVs into Entity Lists
----------------------------------
+Bulk creating and updating Entities from CSV
+--------------------------------------------
 
-In a lot of cases you already have data that you would like to load into your Entity List. To do so, navigate to the Entity List you'd like to load your data into, and select the :guilabel:`Entities` tab. At the top of that screen, click on the :guilabel:`Upload Entities` button.
+You can upload a CSV file to create new Entities or update existing ones in bulk. Navigate to your Entity List and click :guilabel:`Upload Entities` from the :guilabel:`Entities` tab.
 
-You will see a data table with column headings matching the properties in your Entity List. If you have any Entities in this Entity List already, you will see a preview of a few of them.
+You can prepare your CSV file using a spreadsheet application such as Excel, Google Sheets, or LibreOffice Calc. The file must meet the following requirements:
 
-To add your new data to this Entity List, you will first need to convert it into a ``.csv`` file if it is not already. You can use common spreadsheet applications like Excel, Google Sheets, or OpenOffice Calc to do this.
+#. The first row must contain column headers corresponding to your Entity properties.
+#. When creating Entities, a ``label`` value must be provided for each new Entity.
+#. When updating Entities, an ``__id`` value representing the Entity's system ID must be provided to identify each existing Entity.
 
-There are some additional requirements on this data file:
+A single CSV file can contain both new and existing Entities. Leave the ``__id`` value empty for any new Entities.
 
-1. The first row (and *only* the first row) is a header row that corresponds to your Entity properties.
-2. The first row must include a ``label`` column, where you can provide the name for each Entity that is used when displaying the Entity in Central and Collect.
+Blank cells in the CSV are imported as empty property values for both new and existing Entities. When updating existing Entities, properties not included in the CSV header retain their existing values.
 
-If you're not sure what this should look like, you can download a sample template ``.csv`` file by clicking the :guilabel:`Download a Data Template` button.
+You can click :guilabel:`Download a CSV template` to download a CSV file with the expected columns to use as a starting point. To update existing Entities, you can start by downloading the Entity List and making edits in your spreadsheet program.
 
-Once you have a ``.csv`` file, you can select it for upload either by dragging it over the box, or by clicking on the :guilabel:`choose a file` button. If there is anything Central is worried about, you will see errors and warnings above your import data. Errors must be fixed before the file can be uploaded, while warnings can be reviewed and bypassed when appropriate.
+Central will validate your CSV file and display any errors or warnings. Errors must be resolved before importing, while warnings can be reviewed and bypassed when appropriate. To address these issues, edit your CSV file and upload it again at the bottom of the screen.
 
 .. image:: /img/central-entities/entity-upload.png
 
-Once errors are resolved, you will see a preview of the data that Central found in the file and how it will load into the Entity List.
+Once errors are resolved, Central will display a preview of the data to be imported. Verify that the columns, values, and number of Entities to be created or updated match your expectations. You can upload a revised file until you are satisfied with the preview.
 
-Looking at this view, you can match up the columns and ensure your data is loading into the correct places. You can also verify that the number of records in your file matches the number of Entities Central found to import. It is also often a good idea to check at least the last few rows of your import data in the preview table in addition to the beginning. If you don't see any problems looking over the preview, you can feel safe to ignore any warnings. You can continue uploading new versions of your file until you are satisfied with the preview.
+.. warning::
 
-Click on the :guilabel:`Append Entities` button to import your data into your Entity List. Be sure you are ready to proceed: there isn't currently an easy way to undo an import.
+   CSV imports overwrite existing property values without conflict detection. Any changes to those properties made between previewing and importing the CSV will be overwritten without warning. To minimize the risk of overwriting recent changes, import your data promptly after reviewing the preview. Also consider including only the columns that need updating to minimize the risk of overwriting unrelated changes.
+
+Click :guilabel:`Import` to create or update Entities in your Entity List. Review your data carefully before proceeding, as imports cannot easily be undone.
+
+Bulk updates are particularly useful for correcting data, updating work assignments, importing results from external systems, and preparing Entity Lists for subsequent rounds of data collection.
 
 .. _central-entities-create-manually:
 
@@ -199,7 +188,7 @@ Creating Entities manually
 
 You can create Entities directly in the Central web interface, in addition to creating them through form submissions or CSV import.
 
-This is useful for adding a small number of records, correcting missing entries, or testing workflows. There is no validation when editing this way. If you would like to specify constraints or other relationships between values, create an update form that uses :ref:`dynamic defaults <dynamic-defaults>`.
+This is useful for adding a small number of records, correcting missing entries, or testing workflows. There is no form-defined validation when editing this way. If you would like to specify constraints or other relationships between values, create an update form that uses :ref:`dynamic defaults <dynamic-defaults>`.
 
 .. image:: /img/central-entities/entity-create-manually.jpg
 
@@ -214,8 +203,6 @@ To manually create an Entity:
 
 Creating Forms to use Entities
 --------------------------------
-
-Central does a lot of work to help you manage Entities, but at least for now the only way to ask it to do so is to create a Form that describes how.
 
 In the following section, we describe how to author Forms that create new Entities, also known as registration Forms. After that, we discuss Forms that use Entities, also known as follow-up Forms.
 
@@ -551,6 +538,8 @@ As you type, Central will highlight any fields you have changed so you can see t
 
 To complete the process press the :guilabel:`Update` button to save your changes to the Entity. You will see a confirmation that the save succeeded. If you don't like your changes, you can click on the :guilabel:`x` or the :guilabel:`Never mind` link to close the dialog.
 
+You can also :ref:`bulk edit Entities by uploading a CSV <central-entities-upload>`.
+
 .. _central-entities-delete:
 
 Deleting Entities
@@ -583,9 +572,9 @@ On the :guilabel:`Properties` tab, you can see how this Entity List relates to o
 Deleting Entity properties
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-You can delete a property from an Entity List if it is no longer needed. 
+You can delete a property from an Entity List if it is no longer needed.
 
-A property can only be deleted if its value is not set in any Entities. If its value is set in some Entities, you must :ref:`edit each Entity <central-entities-edit>` to clear the values. Property deletion is currently intended to be used during the workflow testing phase. If you need to clear many Entities' values, you can use the API.
+A property can only be deleted if its value is empty across all Entities. If any Entities have a value for that property, you must clear those values first, either by :ref:`editing Entities manually <central-entities-edit>` or by :ref:`updating Entities in bulk from CSV <central-entities-upload>`.
 
 .. image:: /img/central-entities/entity-property-delete.jpg
 
@@ -605,7 +594,7 @@ It's possible for two people to attempt to update the same Entity at the same ti
 
 You can review and dismiss conflicts from the :ref:`Entity table <central-entities-data>`, or from the :ref:`Entity Detail page <central-entities-detail>`. When you dismiss a conflict warning, the warning goes away and whatever values are currently recorded in Central are considered correct.
 
-If you can, try to organize work so that conflicts are unlikely. For example, you can use :ref:`choice filters <cascading-selects>` to only show each data collector the Entities that they are assigned to. You can filter based on Entity properties that represent regions, departments or even individual data collectors.
+If you can, try to organize work so that conflicts are unlikely. For example, you can use :ref:`Entity filtering <central-entity-list-access>` and :ref:`choice filters <cascading-selects>` to only show each data collector the Entities that they are assigned to. You can filter based on Entity properties that represent regions, departments or even individual data collectors.
 
 Some special cases that can occur when an Entity is updated multiple times while offline are also marked by Central as conflicts.
 
@@ -616,7 +605,11 @@ If you are able to prevent or reduce the risk of conflicts and don't expect chai
 What are Entity conflicts?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Every time an Entity is updated, a new version of that Entity is created. This process is the same whether the Entity is updated by :ref:`direct edits <central-entities-edit>` from Central, through `the API </central-api-entity-management/#updating-an-entity>`__, or by :ref:`a Submission upload <central-entities-update>`. While direct edits can only be submitted if they're based on the latest version available, updates by Submission or through the API can be based on older Entity versions. These updates based on older versions are called parallel updates.
+Every time an Entity is updated, a new version of that Entity is created. This process is the same whether the Entity is updated by :ref:`direct edits <central-entities-edit>` from Central, :ref:`bulk edits <central-entities-upload>` from Central, through `the API </central-api-entity-management/#updating-an-entity>`__, or by :ref:`a Submission upload <central-entities-update>`.
+
+While direct edits can only be submitted if they're based on the latest version available, updates by Submission, by bulk CSV import, or through the API can be based on older Entity versions. These updates based on older versions are called parallel updates.
+
+Unlike other types of updates, :ref:`bulk updates from CSV <central-entities-upload>` are not checked for conflicts. They overwrite the values of the properties included in the CSV, even if those values have changed since the CSV was prepared or previewed.
 
 Here's an example of how parallel updates can happen:
 

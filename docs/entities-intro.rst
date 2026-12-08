@@ -108,7 +108,7 @@ Once a submission has been processed and it creates or updates Entities, the sub
 Should I use Entities?
 ----------------------
 
-Entities are an optional add-on to ODK. There are many users of ODK who don't need to use Entities because their data collection is done at a single moment in time and doesn't use any previously collected data.
+Entities are an optional feature of ODK. There are many users of ODK who don't need to use Entities because their data collection is done at a single moment in time and doesn't use any previously collected data.
 
 Any workflow that involves multiple steps over time has the potential to benefit from Entities. If you find yourself wishing you could flow data from one form to another or send data back to devices, you likely want to use Entities. Common examples include site inspections, studies that involve linking baseline and follow-up visits, and case management.
 
@@ -180,9 +180,13 @@ Limitations
 I filled out a registration form and don't immediately see my Entity in follow-up forms, why?
 ---------------------------------------------------------------------------------------------
 
-If you are using a version of Central older than 2024.3.0, web forms, or a version of Collect older than 2024.3.0, Entities are not created or updated offline. This means that in order for a submission to create or update an Entity, that submission has to be processed by your server. If you create a new Entity or update an existing one by filling out a form, you won't see that change reflected in follow-up forms until you download the latest update to your Entity List from your server.
+When using Collect v2024.3 or later with an up-to-date Central server, Entities created or updated by finalized forms are immediately available to other forms on the same device, even when offline.
 
-If you usually have Internet connectivity, this is unlikely to be very important. Similarly, if your registration and follow-up periods happen at very different times, this limitation is not a problem. But for workflows in which follow-up needs to happen immediately after registration or multiple follow-ups are needed while offline, this limitation is significant. 
+For changes to become available on other devices, submissions must be sent to Central and those devices must receive updated Entity Lists.
+
+When using Web Forms or older versions of Collect or Central, Entity changes must be processed by Central before they become available in follow-up forms.
+
+If you usually have Internet connectivity, this limitation is unlikely to be very important. Similarly, if your registration and follow-up periods happen at very different times, this  is not a problem. But for workflows in which follow-up needs to happen immediately after registration or multiple follow-ups are needed while offline, offline Entities as enabled by Collect add significant value.
 
 I need to assign specific Entities to specific data collectors, how can I represent this?
 -----------------------------------------------------------------------------------------
@@ -198,7 +202,7 @@ The short answer is that Collect performance is generally going to be your bigge
 
 The long answer is that there are two key variables to consider when using very large Entity Lists: data transfer and form design.
 
-Currently, all Entities are sent to every device on every update. Depending on the size and uniqueness of values saved in your Entities and your team's network connection, sending that much data may not be practical. To address this limitation, we plan to add support for archiving Entities, synchronizing only updated Entities, and assigning a subset of Entities to each user.
+Currently, all Entities that a user has access to are sent to their device on every update. Depending on the size of your Entity List and your team's network connection, sending that much data may not be practical. You can use :ref:`server-side Entity filtering <entity-list-access-filter>` to reduce the amount of data sent to each device. We also plan to support archiving Entities and synchronizing only updated Entities.
 
 The choice filters and :ref:`lookup expressions <referencing-values-in-datasets>` you use in your form design are the other key consideration. Simple and common expressions with ``=``, ``and`` and ``or`` are very fast on all devices. More complex and uncommon ones, such as :func:`substr`, may perform poorly on older devices with limited RAM.
 
@@ -236,9 +240,11 @@ You can -- and many users do -- accomplish the same thing as Entities with CSV f
 I use CSV form attachments for longitudinal data collection, should I use Entities instead?
 -------------------------------------------------------------------------------------------
 
-If CSV form attachments are working well for you, you don't need to change anything. In particular, if your workflow involves distinct phases such as annual data collection events, it may be better to analyze and clean baseline data before feeding it into the next phase rather than automatically flowing data with Entities.
+If CSV form attachments are working well for you, you don't need to change anything. However, Entities are particularly useful when data is shared across multiple forms or needs to be updated over time.
 
-If there's a need to periodically update your CSV form attachment, you may want to consider using Entities to save time and reduce the opportunity for mistakes that can come from a manual process such as forgetting to update or attaching the wrong file.
+If your workflow involves distinct phases, such as annual data collection events, you can export your Entities, analyze and clean the data, and upload a CSV to update the Entity List before the next phase.
+
+This lets you maintain a consistent set of Entity IDs across phases without having to manage separate CSV attachments for each form.
 
 What's the difference between Entity Lists and choice lists?
 -------------------------------------------------------------
@@ -322,16 +328,14 @@ For more complex workflows, it can be helpful to include a property that represe
 
 We recommend thinking carefully about the minimum amount of data that you need to drive your workflow. The less data you save and access, the simpler your form design will be and the less data will need to be transmitted to data collectors. However, there is no enforced limit on number of properties.
 
-Currently, once a property is added to an Entity List, it can't be removed. You can stop writing data to that column and ignore it in follow-up forms but you can't delete it.
-
 What are Entity conflicts and what can I do to avoid them?
 ----------------------------------------------------------
 
-A conflict happens when two form Submissions both representing updates to the same Entity with the same version are received by the server. If the two Submissions specify different, overlapping updates to one or more properties, Central will provide an interface for understanding and resolving the conflict. All conflicts have to be explicitly dismissed.
+An Entity conflict can occur when an update is based on an older version of an Entity and modifies properties that have also been changed by other updates. Central tracks Entity versions and provides an interface for reviewing and resolving conflicts.
 
 One of our goals with Entities is to let field staff make as much progress as possible without interruption. For this reason, Central uses a last-write-wins strategy and applies all Entity updates it receives. Conflicts are shown from Central so that project administrators can look at the submitted data and work with field staff to resolve the issue.
 
-When possible, we recommend using Entity properties and a :ref:`choice_filter <cascading-selects>` to limit the number of Entities that a specific field worker sees. This will greatly reduce the chance of conflicts.
+When possible, we recommend using :ref:`server-side Entity filtering <entity-list-access-filter>` or :ref:`choice filters <cascading-selects>` to limit the number of Entities that a specific field worker sees. This will greatly reduce the chance of conflicts.
 
 .. seealso::
     * :ref:`Managing Entity conflicts <central-entities-update-conflicts>`
@@ -347,7 +351,9 @@ When the goal of a project is to deliver a service or to understand the final st
 
 Many projects involve capturing in-depth survey data at multiple points in time. In those cases, it's not important and can even be undesirable for historical data to be sent back to devices as Entities. In those cases, Entities can be used to drive the workflow and analysis can be conducted on form submission data, using Entity IDs to link submissions to each other.
 
-Can I import data from another system as Entities?
---------------------------------------------------
+Can I create or update Entities using data from another system?
+---------------------------------------------------------------
 
-Yes, you can import Entities to an existing Entity List by :ref:`uploading a CSV <central-entities-upload>` or :doc:`using the API <central-api-entity-management>`.
+Yes. You can create or update Entities in an existing Entity List by :ref:`uploading a CSV <central-entities-upload>` or :doc:`using the API <central-api-entity-management>`.
+
+This is useful when you already have a registry of participants, farmers, facilities, or other records, or when you need to periodically synchronize Entity data with another system.
