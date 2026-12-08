@@ -149,8 +149,6 @@ Expressions are used in:
  - :ref:`calculations`
  - :ref:`constraints`
  - :ref:`relevants`
-
-
  
 .. _calculations:
 
@@ -186,6 +184,34 @@ you must first use a ``calculate`` row and then a variable.
   note, tip_18_note, "| Bill: $${bill_amount}
   | Tip (18%): $${tip_18}
   | Total: $${tip_18_total}",
+
+.. _inline-expressions:
+
+Inline expressions
+--------------------
+
+If you only need to display the result of an expression rather than store it in your submission data, you can use an inline expression instead of a ``calculate`` row.
+
+Wrap any valid expression in double curly braces (``{{`` and ``}}``) to include its result directly in a label, hint, or other user-facing text.
+
+.. rubric:: XLSForm
+
+.. csv-table:: survey
+   :header: type, name, label, relevant
+
+   integer, age, How old are you?,
+   note, next_year, "You're ${age} years old. Next year, you will be {{ ${age} + 1 }}.", ${age} != ''
+   note, current_date, "Today is {{ format-date(today(), '%B %e, %Y') }}.",
+
+Inline expressions are supported in the following columns, including their translation variants:
+
+- **survey**: ``label``, ``hint``, ``guidance_hint``, ``constraint_message``, ``required_message``, ``image``, ``big-image``, ``audio``, ``video``
+- **choices**: ``label``, ``image``, ``audio``, ``video``
+
+To display literal double curly braces, escape them with a backslash:
+``\{{`` and ``\}}``.
+
+Use a :ref:`calculate row <calculations>` instead if you need to store the result of an expression in the submission data.
 
 .. _last-saved:
 
