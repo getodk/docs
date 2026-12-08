@@ -63,7 +63,7 @@ You'll also need to decide whether to allow multiple submissions per respondent.
 
   Also because of this tracking method, respondents will only be able to respond once *per Form*, not once per single-submission Link. Future versions of Central may change how this works. Please leave `feedback on the community forum <https://forum.getodk.org/c/features/9>`_ if this is something you'd like to see.
 
-Once a Link is created, it will appear in the table, along with a web address you can copy and paste to distribute the Link to respondents.
+Once a Link is created, it will appear in the table. You can open the link in a new tab or copy its link to distribute it to respondents.
 
 .. image:: /img/central-submissions/public-link-listing.png
 
