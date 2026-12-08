@@ -102,12 +102,12 @@ Managing Form Access
 
 Central offers two ways to control access to Forms within each Project:
 
- - Each Form's :ref:`Lifecycle State <central-forms-lifecycle>` controls whether any App User can download and/or submit to that Form. Near the end of a Form's life, for example, it makes sense to disallow downloading the Form as a blank, but still receive any submissions that have already been created.
- - Access to download and submit each Form can be customized per App User associated with the Project. When first creating a Form, for example, it makes sense to only allow a testing user access to the Form so that one can be sure that it works before rolling it out to all users.
+- Each Form's :ref:`Lifecycle State <central-forms-lifecycle>` controls whether any App User can download and/or submit to that Form. Near the end of a Form's life, for example, it makes sense to disallow downloading the Form as a blank, but still receive any submissions that have already been created.
+- Access to download and submit each Form can be customized per App User associated with the Project. When first creating a Form, for example, it makes sense to only allow a testing user access to the Form so that one can be sure that it works before rolling it out to all users.
 
 We place these access controls for all Forms in a single place, on the Form Access tab at the Project level. To access it, navigate to the Project and select the tab at the top of the page labeled :guilabel:`Form Access`.
 
-   .. image:: /img/central-projects/access.png
+.. image:: /img/central-projects/access.png
 
 On the left side of the Form Access page, you will find a list of all the Forms in the Project, along with a dropdown selection to set the Form Lifecycle state for each one. Along the top, you will see all active App Users in the Project. At each row/column intersection, there is a checkbox that governs whether each App User is allowed access to each Form.
 
@@ -116,7 +116,7 @@ On the left side of the Form Access page, you will find a list of all the Forms 
 
 If you are having trouble recalling what each Form State means, the :guilabel:`?` icon in the header will give you a quick recap:
 
-   .. image:: /img/central-projects/access-states.png
+.. image:: /img/central-projects/access-states.png
 
 As you make changes to Form States and App User access, they will be highlighted in yellow. You can make all the changes you'd like to apply at once (for example, marking an old version of a Form as Closing while granting Open access to the new one), and once you are satisfied with what you see you can click the Save button at the top-right of the screen to apply them all at once.
 
