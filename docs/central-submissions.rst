@@ -1,3 +1,6 @@
+.. spelling:word-list::
+  iframe
+
 .. _central-submissions-overview:
 
 Managing Submissions in Central
