@@ -1,3 +1,6 @@
+.. spelling:word-list::
+  iframe
+
 .. _central-submissions-overview:
 
 Managing Submissions in Central
@@ -63,7 +66,23 @@ You'll also need to decide whether to allow multiple submissions per respondent.
 
   Also because of this tracking method, respondents will only be able to respond once *per Form*, not once per single-submission Link. Future versions of Central may change how this works. Please leave `feedback on the community forum <https://forum.getodk.org/c/features/9>`_ if this is something you'd like to see.
 
-Once a Link is created, it will appear in the table, along with a web address you can copy and paste to distribute the Link to respondents.
+Once a Link is created, it will appear in the table. You can open the link in a new tab or copy its link to distribute it to respondents.
+
+You can also embed a Public Access Link directly into a website using an HTML iframe. This allows respondents to fill out and submit the Form without leaving your website.
+
+.. code-block:: html
+
+<iframe
+    src="YOUR_PUBLIC_ACCESS_LINK"
+    width="100%"
+    height="800"
+    title="Survey"
+    style="border: 0;">
+</iframe>
+
+Replace ``YOUR_PUBLIC_ACCESS_LINK`` with your Public Access Link URL. Adjust the width and height to fit your website.
+
+Anyone who can access the embedded Form can submit data using the Public Access Link. The same submission restrictions and settings apply whether the Form is embedded or opened directly.
 
 .. image:: /img/central-submissions/public-link-listing.png
 

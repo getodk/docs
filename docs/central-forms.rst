@@ -144,19 +144,23 @@ For more information, please see the :ref:`relevant section <central-submissions
 Managing Form Lifecycle
 -----------------------
 
-Forms can be in one of three lifecycle stages: **Open**, **Closing**, and **Closed**. All forms start in **Open** state when they are first created. You can see what each of these means below:
+Forms can be in one of three lifecycle states: **Open**, **Closing**, and **Closed**. All forms are initially **Open**.
 
-========= ================================ ===================================
-  State    Available for download to apps   Accepts new submissions from apps
---------- -------------------------------- -----------------------------------
-Open      **yes**                          **yes**
-Closing   no                               **yes**
-Closed    no                               no
-========= ================================ ===================================
+========= ============================== ========================
+  State    Available for data collection Accepts new submissions 
+--------- ------------------------------ ------------------------
+Open      **yes**                              **yes**
+Closing   no                                   **yes**
+Closed    no                                   no
+========= ============================== ========================
 
-As you can see, you can use the **Closing** state to prevent further distribution of a form while still allowing the final few submissions to come in, while the **Closed** state effectively turns the form off completely. You can always set the form lifecycle stage to whatever you want: you can always, for example, re-open a closed form.
+Use the **Closing** state to prevent further distribution of a Form while allowing data collectors to submit any remaining Submissions. Use the **Closed** state to stop accepting new Submissions.
 
-To set the form lifecycle stage, go to the :ref:`Form Access <central-projects-form-access>` tab for the Project, under the name of the Project at the top of the page. You may have to navigate back out of the Form first by clicking on the name of the project at the top of the page. Here, you will find the three possible stages in a dropdown for each Form on the left side of the page. Select the ones you want for each Form, then click :guilabel:`Save` at the top-right to save the changes.
+Existing submissions can be edited in all three states.
+
+You can change a Form's lifecycle state at any time, including reopening a **Closed** Form.
+
+To set the form lifecycle state, go to the :ref:`Form Access <central-projects-form-access>` tab for the Project, under the name of the Project at the top of the page. You may have to navigate back out of the Form first by clicking on the name of the project at the top of the page. Here, you will find the three possible states in a dropdown for each Form on the left side of the page. Select the ones you want for each Form, then click :guilabel:`Save` at the top-right to save the changes.
 
 You can find more information about the Form Access page :ref:`here <central-projects-form-access>`.
 

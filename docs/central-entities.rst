@@ -448,11 +448,10 @@ To define a property filter, you need to first add a user Property to your App U
 
 When filtering by Property, every App User and Public Link that can access the Entity List through a Form should have a value for the Property. A blank value for that Property will not match any Entities so the user will receive an empty list.
 
-View as App User
-""""""""""""""""
+Preview Entity access
+""""""""""""""""""""""
 
-Use the :guilabel:`View as` filter to see which Entities are available to a specific App User. Select an App User to preview the Entity List using that user's access. This is useful for testing property-based access filters and verifying that users can access the expected Entities.
-
+Use the :guilabel:`View as` filter to see which Entities are available to a specific App User or Public Link. Select an App User or Public Link to see the Entity List as that user would access it. This is particularly useful for testing property-based access filters and verifying that users only receive the Entities relevant to their work.
 
 .. _deleting-entity-lists:
 
