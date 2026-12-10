@@ -15,7 +15,7 @@ To upgrade, start by reviewing upgrade notes for all versions between your curre
 Upgrade notes
 -------------
 
-* :ref:`Central v2026.4 <central-upgrade-2026.4>`: upgrade to PostgreSQL 18, configure Google Maps if desired
+* :ref:`Central v2026.4 <central-upgrade-2026.4>`: upgrade to PostgreSQL 18 and enable Google Maps in Web Forms if desired
 * Central v2026.3: no upgrade notes
 * :ref:`Central v2026.2 <central-upgrade-2026.2>`: special instructions if you use direct backups via API or build frontend from source
 * :ref:`Central v2026.1 <central-upgrade-2026.1>`: plan for longer than usual downtime, update ``.env`` if you need to configure custom database SSL
@@ -199,7 +199,7 @@ This version of Central requires PostgreSQL 18 to run. If you use the default da
 Enabling Google Maps in Web Forms
 *********************************
 
-Web Forms now support Google Maps, giving users access to satellite imagery, terrain maps, and place and address search. To enable Google Maps, update your ``.env`` file as described :ref:here <central-install-digital-ocean-google-maps>.
+Web Forms now support Google Maps, giving users access to satellite imagery, terrain maps, and place and address search. To enable Google Maps, update your ``.env`` file as described :ref:`here <central-install-digital-ocean-google-maps>`.
 
 .. _central-upgrade-2026.2:
 
