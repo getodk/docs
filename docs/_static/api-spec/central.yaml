@@ -13,13 +13,13 @@ info:
 
     ## API Overview
 
-    To use the API to manage your data collection campaigns, you will need to **authenticate** with it, so it knows who you are and what you are allowed to do. We provide multiple methods to authenticate with the API, as well as different models for managing the identities and permissions in your system. Human staff users that manage data collection campaigns are `User`s, and mobile devices are granted access via `App User`s, and each of these account types have their own way of authenticating. But, these concepts both boil down to `Actor`s, which are how the API actually thinks about authentication and permissioning.
+    To use the API to manage your data collection campaigns, you will need to **authenticate** with it, so it knows who you are and what you are allowed to do. We provide multiple methods to authenticate with the API, as well as different models for managing the identities and permissions in your system. Human staff users that manage data collection campaigns are `User`s, and mobile devices are granted access via `App User`s, and each of these account types has its own way of authenticating. But, these concepts both boil down to `Actor`s, which are how the API actually thinks about authentication and permissioning.
 
     The `/users` resource can be used to create, manage, and delete **Users**. These are the staff members who have administrative rights on your server, some projects, or both. Additional tasks like resetting a user's password are also available. You could use this API to, for example, synchronize accounts with another system or mass-provision Users.
 
     Actors (and thus Users) may be granted rights via Assignments. In short, a Roles API is available which describes the defined Roles within the system, each of which allows some set of verbs. The Assignments APIs, in turn, assign Roles to certain Actors upon certain system objects. More information on these may be found below, under [Accounts and Users](/central-api-accounts-and-users).
 
-    The rest of system is made up mostly of standard REST resources and subresources, nested under and partitioned by the `/projects` Projects resource. Forms, submissions to those forms, attachments on forms or submissions, and App Users ("App Users" in the management interface), are all subresources within `/projects`. This way, each project is essentially its own sandbox which can be managed and manipulated at will.
+    The rest of the system is made up mostly of standard REST resources and subresources, nested under and partitioned by the `/projects` Projects resource. Forms, submissions to those forms, attachments on forms or submissions, and App Users are all subresources within `/projects`. This way, each project is essentially its own sandbox which can be managed and manipulated at will.
 
     The `/projects/:id/app-users` subresource can be used to create, manage, and delete **App Users**.
 
@@ -35,17 +35,27 @@ info:
 
     > ⚠️  In this API and in the related [ODK XForms specification](https://getodk.github.io/xforms-spec/entities), collections of `Entities` are referred to as `Datasets`. The term "Entity List" is used for this concept in the Central frontend UI, user documentation, and all other text intended for end users who are not developers.
 
-    Finally, **system information and configuration** is available via a set of specialized resources. For example, you may set the Usage Reporting configuration or retrieve Server Audit Logs.
+    Finally, **system information and configuration** are available via a set of specialized resources. For example, you may set the Usage Reporting configuration or retrieve Server Audit Logs.
 
     ## Changelog
 
     Here major and breaking changes to the API are listed by version.
 
+    ## ODK Central v2026.4.1
+
+    **Changed**
+
+    - Removed support for [GET /v1/projects/{projectId}/datasets/{name}/integrity](/central-api-openrosa-endpoints/#openrosa-dataset-integrity-api) endpoint without `id` query parameter to align with the [OpenRosa specification](/openrosa-integrity/#integrity-request).
+    
+    **Fixed**:
+
+    - Draft Submissions are now excluded from [Submission geodata](/central-api-submission-management/#retrieving-submissions-geodata). ([getodk/central#2406](https://github.com/getodk/central/issues/2406))
+
     ## ODK Central v2026.4
 
     **Added**:
 
-    - `autosaveEnabled` boolean flag is added to [Forms](/central-api-form-management) APIs to allow enabling and disabling whether Web Forms stores submission data in the browser.
+    - An `autosaveEnabled` boolean flag has been added to [Forms](/central-api-form-management) APIs to control whether Web Forms stores submission data in the browser.
     - The extended metadata responses of [GET /projects/:id/assignments/forms](/central-api-project-management/#seeing-all-form-assignments-within-a-project) and [GET /projects/:id/assignments/forms/:roleId](/central-api-project-management/#seeing-role-specific-form-assignments-within-a-project) now include a `tokenActive` boolean.
     - The [Entity creation endpoint](/central-api-entity-management/#creating-and-updating-entities) now supports updating Entities in bulk, including in the same request as bulk creation.
 
@@ -105,16 +115,16 @@ info:
       - [GET /projects/:id/trash/datasets/:datasetId/entities.csv](/central-api-dataset-management/#downloading-deleted-dataset-entities) to export the Entity data of a deleted Dataset as a CSV.
       - [DELETE /projects/:id/datasets/:name/properties/:propertyName](/central-api-dataset-management/#deleting-a-property) to delete a Dataset property.
     - You can now customize the appearance of your server using new [system configuration endpoints](/central-api-system-endpoints/#system-configuration). You can configure a title and description for your login page, as well as a logo and hero image for your server.
-    - Three endpoints gained `ETag` HTTP response headers. These can be used to efficiently revalidate clientside caches.
+    - Three endpoints gained `ETag` HTTP response headers. These can be used to efficiently revalidate client-side caches.
       A guide on how to use caching for better performance of data pipelines can be found [here](/using-http-caching).
       The endpoints that have gained caching information are:
       - The submission-related OData "[data documents](/central-api-odata-endpoints/#data-document)". The dataset-related OData endpoints are to follow in some future release.
       - The [`submissions.csv`](/central-api-submission-management/#exporting-root-data-to-plain-csv) endpoint
       - The [`submissions.csv.zip`](/central-api-submission-management/#exporting-form-submissions-to-csv) endpoint
-    - New [Clear Submission Attachment](/central-api-submission-management/#clearing-a-submission-version-s-attachment) endpoint that works on a specific version of an Submission.
+    - New [Clear Submission Attachment](/central-api-submission-management/#clearing-a-submission-version-s-attachment) endpoint that works on a specific version of a Submission.
 
     **Changed**:
-    - Added `deleted` query parameter to [GET /projects/:id/datasets](/central-api-dataset-management/#listing-datasets) to list deleted Datasets with their numeric IDs.
+    - Added a `deleted` query parameter to [GET /projects/:id/datasets](/central-api-dataset-management/#listing-datasets) to list deleted Datasets with their numeric IDs.
     - [Restoring a Form](/central-api-form-management/#restoring-a-form) now returns a 409 if a related Dataset has been deleted or a Dataset property that the Form wrote to has been deleted.
     - The APIs introduced in 2025.3 yielding geographical information from [submissions](/central-api-submission-management/#retrieving-submissions-geodata) and [entities](/central-api-entity-management/#entities-geodata) in GeoJSON format have changed, and are now documented.
     - Image submission attachments (`image/png`, `image/gif`, `image/jpeg`) are now served with `Content-Disposition: inline` instead of `attachment` when [downloading a Submission Attachment](/central-api-submission-management/#downloading-an-attachment).
@@ -135,9 +145,9 @@ info:
       - [GET /projects/:id/forms/:xmlFormId/submissions.geojson](/central-api-submission-management/#retrieving-submissions-geodata)
 
     **Changed**:
-    - [Download Dataset](/central-api-dataset-management/#download-dataset) API now supports $search query parameter.
-    - Added `deleted` query parameter to [GET /projects/:id/forms/:xmlFormId/submissions](/central-api-submission-management/#listing-all-submissions-on-a-form) to retrieve deleted submissions.
-    - [GET /users](/central-api-accounts-and-users/#listing-users) and [GET /users/:actorId](/central-api-accounts-and-users/#getting-user-details) now include `lastLoginAt` field.
+    - The [Download Dataset](/central-api-dataset-management/#download-dataset) API now supports the `$search` query parameter.
+    - Added a `deleted` query parameter to [GET /projects/:id/forms/:xmlFormId/submissions](/central-api-submission-management/#listing-all-submissions-on-a-form) to retrieve deleted submissions.
+    - [GET /users](/central-api-accounts-and-users/#listing-all-users) and [GET /users/:actorId](/central-api-accounts-and-users/#getting-user-details) now include a `lastLoginAt` field.
 
     ## ODK Central v2025.2
 
@@ -145,7 +155,7 @@ info:
     - Datasets now have a boolean property named `ownerOnly`. This is a flag that has an effect on Actors who only have access to the Dataset CSV file via linked Form Attachments: App Users, Web Users with a role of Data Collector, and Public Access Links. If `ownerOnly` is `true`, and the Actor is one of the above, then only Entities created by the Actor will be downloaded to the OpenRosa client.
 
     **Changed**:
-    - [Entities OData](/central-api-odata-endpoints/#id3) now supports `$search` query parameter.
+    - [Entities OData](/central-api-odata-endpoints/#id3) now supports the `$search` query parameter.
     - [Form attachment manifest API](/central-api-openrosa-endpoints/#openrosa-form-manifest-api) returns `type="approvalEntityList"` in the `mediaFile` element for the Datasets that require Submission approval to create Entities.
     
     ## ODK Central v2025.1
@@ -153,14 +163,14 @@ info:
     **Added**:
     - [RESTORE](/central-api-entity-management/#restoring-a-deleted-entity) endpoint for Entities.
     - Entities that have been soft-deleted for 30 days will automatically be purged. 
-    - [Entities Odata](/central-api-odata-endpoints/#id3) now returns `__system/deletedAt`. It can also be used in $filter, $sort and $select query parameters.
+    - [Entities OData](/central-api-odata-endpoints/#id3) now returns `__system/deletedAt`. It can also be used in $filter, $orderby and $select query parameters.
     - [Integrity](/central-api-openrosa-endpoints/#openrosa-dataset-integrity-api) endpoint for the Entity list.
-    - [Get Form metadata by EnketoId](/central-api-form-management/#getting-form-details-by-enketoid)
+    - [Get Form metadata by EnketoId](/central-api-form-management/#getting-form-details-by-formlinkid)
 
     **Changed**:
-    - `webformsEnabled` boolean flag is added to [Forms](/central-api-form-management) APIs that enables use of ODK Web Forms instead of Enketo.
-    - Draft Submission can be created using draft token by adding `/test/{token}` to [Creating a draft Submission](/central-api-submission-management/#id1) endpoint.
-    - [Dataset Metadata](/central-api-dataset-management/#dataset-metadata) now includes a new property, `lastUpdate`, which is the timestamp of the latest modification to the datasets or its entities.
+    - A `webformsEnabled` boolean flag has been added to [Forms](/central-api-form-management) APIs to enable the use of ODK Web Forms instead of Enketo.
+    - A Draft Submission can be created using a draft token by adding `/test/{token}` to the [Creating a draft Submission](/central-api-submission-management/#id1) endpoint.
+    - [Dataset Metadata](/central-api-dataset-management/#dataset-metadata) now includes a new property, `lastUpdate`, which is the timestamp of the latest modification to the Dataset or its Entities.
     - After a file is uploaded for a Form Attachment via the POST endpoint, the response is now the updated Attachment.
     - `userAgent` and `deviceId` longer than 255 characters will be truncated in [Submissions APIs](/central-api-submission-management)
 
@@ -171,7 +181,7 @@ info:
 
     **Changed**:
 
-    - [Submissions Odata](/central-api-odata-endpoints/#data-document) now returns `__system/deletedAt`. It can also be used in $filter, $sort and $select query parameters.
+    - [Submissions OData](/central-api-odata-endpoints/#data-document) now returns `__system/deletedAt`. It can also be used in $filter, $orderby and $select query parameters.
     - Dataset (Entity List) properties with the same name but different capitalization are not allowed.
     - Form Attachments for both [published Forms](/central-api-form-management/#listing-form-attachments) and [draft Forms](/central-api-form-management/#listing-expected-draft-form-attachments) now return a property representing the hash of the attachment file.
 
@@ -194,12 +204,12 @@ info:
       * The existing [Entity Create](/central-api-entity-management/#creating-and-updating-entities) endpoint now also accepts a list of Entities to append to a Dataset.
       * The `uuid` property is no longer required and Central will generate a UUID for each new Entity if needed.
     - [Datasets (Entity Lists)](/central-api-dataset-management/#creating-datasets) and [Properties](/central-api-dataset-management/#adding-properties) can now be added via the API instead of only through Forms.
-    - OData Data Document for requests of Submissions and Entities now allow use of `$orderby`.
+    - OData Data Document requests for Submissions and Entities now allow use of `$orderby`.
     - ETag headers on all Blobs.
 
     **Changed**:
 
-    - The [Entity Create](/central-api-entity-management/#creating-and-updating-entities) endpoint will now generate a UUID if the `uuid` parameter is not provided.
+    - The [Entity Create](/central-api-entity-management/#creating-entities) endpoint will now generate a UUID if the `uuid` parameter is not provided.
 
 
     ## ODK Central v2023.5
@@ -211,11 +221,11 @@ info:
     - Entities accessed via the API have additional information about conflicts (when multiple Submissions update the same Entity)
       * Each [Entity](/central-api-entity-management/#getting-entity-details) now has a `conflict` field, which is either:
         * `null`. The Entity does not have conflicting versions.
-        * `soft`. The Entity has a version that was based on a version other than the version immediately prior to it. (The specified `baseVerson` was not the latest version on the server.)
+        * `soft`. The Entity has a version that was based on a version other than the version immediately prior to it. (The specified `baseVersion` was not the latest version on the server.)
         * `hard`. The Entity has a version that was based on a version other than the version immediately prior to it. Further, that version updated the same property as another update.
         * If an Entity has a conflict, it can be marked as resolved. After that, the conflict field will be null until a new conflicting version is received.
       * Each Entity Version (`currentVersion` or list of versions) has new fields `baseVersion`, `dataReceived`, and `conflictingProperties`
-    - [Datasets](/central-api-dataset-management/#listing-datasets) extended metadata now has a `conflicts` field, which counts number of Entities currently in conflict
+    - [Datasets](/central-api-dataset-management/#listing-datasets) extended metadata now has a `conflicts` field, which counts the number of Entities currently in conflict
     - Entity conflicts can be resolved using the existing [PATCH](/central-api-entity-management/#updating-an-entity) endpoint, with or without new data
     - New `relevantToConflict` query parameter on [GET entities/:uuid/versions](/central-api-entity-management/#listing-versions)
 
@@ -223,7 +233,7 @@ info:
     **Changed**:
 
     - Dataset entity list [entities.csv](/central-api-dataset-management/#download-dataset) can now be filtered
-    - Entity Update [PATCH](/central-api-entity-management/#updating-an-entity) endpoint now expects `baseVersion` query parameter or `force` flag
+    - Entity Update [PATCH](/central-api-entity-management/#updating-an-entity) endpoint now expects a `baseVersion` query parameter or a `force` flag
 
 
     ## ODK Central v2023.4
@@ -234,15 +244,15 @@ info:
 
     **Changed**:
 
-    - If single sign-on (SSO) with Open ID Connect (OIDC) is enabled then HTTP Basic Authentication and login with `POST /v1/session` are disabled.
-    - [GET /v1/projects](/central-api-project-management/#listing-projects) returns list of Datasets if `?dataset=true` parameter is provided in the request.
+    - If single sign-on (SSO) with OpenID Connect (OIDC) is enabled then HTTP Basic Authentication and login with `POST /v1/sessions` are disabled.
+    - [GET /v1/projects](/central-api-project-management/#listing-projects) returns a list of Datasets if the `?datasets=true` parameter is provided in the request.
     - Version number of the Entity is added to the response of [GET /projects/{projectId}/datasets/{name}/entities.csv](/central-api-dataset-management/#download-dataset) and [Entity OData feed](/central-api-odata-endpoints/#id3)
 
     ## ODK Central v2023.3
 
     **Added**:
 
-    - New endpoint [PATCH /projects/:id/datasets/:name](/central-api-dataset-management/#update-dataset-metadata) to change whether approval of Submission is required to create an Entity.
+    - New endpoint [PATCH /projects/:id/datasets/:name](/central-api-dataset-management/#update-dataset-access-filters-and-metadata) to change whether approval of a Submission is required to create an Entity.
     - New [Entities](/central-api-entity-management) endpoints for richer Entity-Based Data Collection workflows. These endpoints provide ways of accessing Entities, as well as the ability to _create_, _update_ and _soft-delete_ Entities via the API!
       
       * New endpoint [GET /projects/:id/datasets/:name/entities](/central-api-entity-management/#entities-metadata) for listing Entities within a Dataset.
@@ -270,7 +280,7 @@ info:
 
     **Changed**:
 
-    - The response of `GET`, `POST`, `PUT` and `PATCH` methods of [Submissions](/central-api-submission-management/#listing-all-submissions-on-a-form) endpoint has been updated to include metadata of the `currentVersion` of the Submission.
+    - The responses to the `GET`, `POST`, `PUT` and `PATCH` methods of the [Submissions](/central-api-submission-management/#listing-all-submissions-on-a-form) endpoint have been updated to include metadata of the `currentVersion` of the Submission.
 
     ## ODK Central v2023.1
 
@@ -280,9 +290,9 @@ info:
 
     **Changed**:
 
-    - [GET /projects/:id/datasets](/central-api-dataset-management/#listing-datasets) now supports `X-Extended-Metadata` header to retrieve number of Entities in the Dataset and timestamp of the last Entity
+    - [GET /projects/:id/datasets](/central-api-dataset-management/#listing-datasets) now supports the `X-Extended-Metadata` header to retrieve the number of Entities in the Dataset and the timestamp of the last Entity
 
-    - `$select` in OData now supports selecting complex type(groups)
+    - `$select` in OData now supports selecting complex types (groups)
 
     - [Creating a form](/central-api-form-management/#creating-a-new-form) can now return workflow warnings
 
@@ -296,7 +306,7 @@ info:
 
     * Introducing [Datasets](/central-api-dataset-management) as the first step of Entity-Based Data Collection! Future versions of Central will build on these new concepts. We consider this functionality experimental and subject to change in the next release.
 
-      * Forms can now create Datasets in the project, see [Creating a New Form](/central-api-form-management/#creating-a-new-form) and the [ODK XForms specification](https://getodk.github.io/xforms-spec) for details.
+      * Forms can now create Datasets in the project. See [Creating a New Form](/central-api-form-management/#creating-a-new-form) and the [ODK XForms specification](https://getodk.github.io/xforms-spec) for details.
       * New endpoint [GET /projects/:id/datasets](/central-api-dataset-management/#listing-datasets) for listing Datasets of a project.
       * New endpoint [GET /projects/:id/datasets/:name/entities.csv](/central-api-dataset-management/#download-dataset) to download the Dataset as a CSV file.
       * New endpoints for [Related Datasets](/central-api-form-management/#related-datasets) to see the Datasets affected by published and unpublished Forms.
@@ -313,7 +323,7 @@ info:
       * [DELETE .../draft/attachments/:name](/central-api-form-management/#clearing-a-draft-form-attachment) will unlink the Dataset if there's a Dataset link to the attachment.
       * [GET .../draft/attachments/:filename](/central-api-form-management/#downloading-a-form-attachment) will return the Dataset as a CSV file if the attachment is linked to a Dataset.
       * [GET .../draft/attachments](/central-api-form-management/#listing-expected-draft-form-attachments) returns two additional flags `blobExists` and `datasetExists`.
-      * In the [OpenRosa Form Manifest](/central-api-form-management/#openrosa-form-manifest-api), if a Form Attachment is linked to a Dataset, then the value of `hash` is an MD5 sum derived from the last updated timestamp of the Dataset. `hash` is not the MD5 sum for the content of the Dataset CSV file.
+      * In the [OpenRosa Form Manifest](/central-api-openrosa-endpoints/#openrosa-form-manifest-api), if a Form Attachment is linked to a Dataset, then the value of `hash` is an MD5 sum derived from the last updated timestamp of the Dataset. `hash` is not the MD5 sum for the content of the Dataset CSV file.
 
     ## ODK Central v1.5.3
 
@@ -331,13 +341,13 @@ info:
         * Note that for the `PUT` request, the Project's description must be included in the request. [Read more](/central-api-project-management/#deep-updating-project-and-form-details).
 
     * [Form extended metadata](/central-api-form-management/#getting-form-details) now includes a `reviewStates` object of counts of Submissions with specific review states.
-        * e.g. `{"received":12, "hasIssues":2, "edited":3}`
+        * e.g., `{"received":12, "hasIssues":2, "edited":3}`
 
     * New `?forms=true` option on [Project Listing](/central-api-project-management/#listing-projects) that includes a `formList` field containing a list of extended Forms (and the review state counts described above) associated with that Project.
 
     ## ODK Central v1.4
 
-    ODK Central v1.4 enables additional CSV export options and creates an API-manageable 30 day permanent purge system for deleted Forms. Previously, deleted Forms were made inaccessible but the data was not purged from the database.
+    ODK Central v1.4 enables additional CSV export options and creates an API-manageable 30-day permanent purge system for deleted Forms. Previously, deleted Forms were made inaccessible but the data was not purged from the database.
 
     **Added**:
 
@@ -345,9 +355,9 @@ info:
 
     * New `?deletedFields` option on [CSV export](/central-api-submission-management/#exporting-form-submissions-to-csv) which exports all previously known and deleted fields and data on the form.
 
-    * Deleted Forms (either by API `DELETE` or through the web interface) are now placed in a 30 day hold, after which an automated process will permanently delete all data related to the Form.
+    * Deleted Forms (either by API `DELETE` or through the web interface) are now placed in a 30-day hold, after which an automated process will permanently delete all data related to the Form.
 
-      * You can see Forms in the 30 day wait by [listing Forms with `?deleted=true`](/central-api-form-management/#list-all-forms). You can also see them in the Trash section on the web interface.
+      * You can see Forms in the 30-day wait by [listing Forms with `?deleted=true`](/central-api-form-management/#list-all-forms). You can also see them in the Trash section on the web interface.
       * `POST /projects/…/forms/…/restore` to restore a Form that hasn't yet been permanently purged.
 
     * Additional metadata field 'formVersion' on [CSV export](/central-api-submission-management/#exporting-form-submissions-to-csv), [OData feed](/central-api-odata-endpoints/#data-document), and [extended Submission Version request](/central-api-submission-management/#listing-versions) which reports the version of the Form the Submission was _originally_ created with.
@@ -375,7 +385,7 @@ info:
       * A `user.session.create` action will be logged when a User [logs in using Session Authentication](/central-api-authentication/#logging-in).
       * A `form.submissions.export` action will be logged when a User exports Form Submissions to CSV.
 
-    * The Submission update timestamp is now included in OData (as `__system/updatedAt`). Resources that accept the `$filter` query parameter can be filered on `__system/updatedAt`.
+    * The Submission update timestamp is now included in OData (as `__system/updatedAt`). Resources that accept the `$filter` query parameter can be filtered on `__system/updatedAt`.
 
     * All groups are now included in OData, even if they are not relevant. For more information, see [this post](https://forum.getodk.org/t/include-non-relevant-groups-and-fields-in-odk-central-api-responses/33536) in the ODK Forum.
 
@@ -397,13 +407,13 @@ info:
 
     * There is now a subresource `/projects/…/forms/…/submissions/…/comments` which allows very simple comment creation (`POST`) and listing (`GET`) on a submission.
 
-    * Submissions now have a `reviewState` property which can be updated via `PATCH /projects/…/forms/…/submissions`.
+    * Submissions now have a `reviewState` property which can be updated via `PATCH /projects/…/forms/…/submissions/{instanceId}`.
 
     * You can now provide `X-Action-Notes` on any API request that might generate audit logs, to leave a note on those log entries.
 
     * `GET /projects/…/forms/…/submissions/…/audits` will return just audit logs pertaining to that submission.
 
-    * OData queries may now request `?expand=*` to request all nested data structures inline. Only `*` is accepted.
+    * OData queries may now request `?$expand=*` to request all nested data structures inline. Only `*` is accepted.
 
     * OData `$filter` queries may now reference the new `__system/reviewState` metadata field.
 
@@ -427,7 +437,7 @@ info:
 
     **Added**:
 
-    * `POST`/`GET /backup`, will immediately perform a backup of the database and return the encrypted backup.
+    * `POST`/`GET /backup` will immediately perform a backup of the database and return the encrypted backup.
 
     * `POST`/`GET /projects/…/forms/…/submissions.csv`, which allows download of the root table (excluding repeat data) as CSV, without a zipfile.
 
@@ -506,7 +516,7 @@ info:
 
     * `POST /projects/…/forms` now allows upload of `.xls` and `.xlsx` XLSForm files. The correct MIME type must be given.
 
-    * `GET /users/?q` will now always return user details given an exact match for an email, even for users who cannot `user.list`. The request must still be authenticate as a valid Actor. This allows non-Administrators to choose a user for an action (eg grant rights) without allowing full search.
+    * `GET /users/?q` will now always return user details given an exact match for an email, even for users who cannot `user.list`. The request must still be authenticated as a valid Actor. This allows non-Administrators to choose a user for an action (e.g., grant rights) without allowing full search.
 
     **Changed**:
 
@@ -539,7 +549,7 @@ info:
 
     * `GET /projects/…/forms/…/attachments` now always returns `updatedAt`. There is no longer a separate Extended Metadata response for this resource.
 
-    * The Submission response format now provides the submitter ID at `submitterId` rather than `submitter`. This is so that the Extended responses for Submissions can use `submitter` to provide the full Actor subobject rather than replacing it. This brings the response format to be more similar to the other Extended formats.
+    * The Submission response format now provides the submitter ID at `submitterId` rather than `submitter`. This is so that the Extended responses for Submissions can use `submitter` to provide the full Actor subobject rather than replacing it. This makes the response format more similar to the other Extended formats.
 
     * OData resources now namespace the `__system` schema information under `org.opendatakit.submission` rather than alongside user metadata (`org.opendatakit.user.*`). The actual returned data has not changed; this is purely a metadata document change.
 
@@ -597,13 +607,13 @@ info:
 
     * **Renamed** all `/field-keys` routes to `/app-users`.
 
-    * **Moved** all Forms, Submissions, and App User resources under Projects (e.g. `/forms/simple` would now be something like `/projects/1/forms/simple`).
+    * **Moved** all Forms, Submissions, and App User resources under Projects (e.g., `/forms/simple` would now be something like `/projects/1/forms/simple`).
 
     * **Changed** `GET` Form to not return Form XML. The Extended Metadata version of those requests will give the XML.
 
     * **Changed** both OpenRosa and REST Submission creation processes to create and accept only the attachment filenames that are indicated to exist by the Submission XML.
 
-    * **Changed** `GET` Submission Attachemnts listing to return an array of objects containing attachment details rather than an array of filename strings.
+    * **Changed** `GET` Submission Attachments listing to return an array of objects containing attachment details rather than an array of filename strings.
 servers:
 - url: /
 tags:
@@ -617,9 +627,9 @@ tags:
 
     * `App User`s are only allowed to access the OpenRosa parts of the API: in essence, they are allowed to list forms, download form definitions, and create new submissions against those forms. They can only authenticate using **App User URL**s.
 
-    Next, you will find documentation on each of the three authentication methods described above. It is best not to present multiple credentials. If you do, the first _presented_ scheme out of `/key` token, Bearer, Basic, then Cookie will be used for the request. If the multiple schemes are sent at once, and the first matching scheme fails, the request will be immediately rejected.
+    Next, you will find documentation on each of the three authentication methods described above. It is best not to present multiple credentials. If you do, the first _presented_ scheme out of `/key` token, Bearer, Basic, then Cookie will be used for the request. If multiple schemes are sent at once, and the first matching scheme fails, the request will be immediately rejected.
 
-    **Note:** If Single Sign-on with Open ID Connect is enabled on the ODK Central, you can neither use HTTP Basic Authentication nor login with `POST /v1/session` endpoint.
+    **Note:** If Single Sign-on with OpenID Connect is enabled on ODK Central, you can neither use HTTP Basic Authentication nor log in using the `POST /v1/sessions` endpoint.
     ### Authentication Errors
 
     When authentication fails or access is denied, the API returns standard HTTP error codes:
@@ -636,16 +646,16 @@ tags:
   description: |-
     Today, there are two types of accounts: `Users`, which are the administrative accounts held by staff members managing the data collection process, and `App Users`, which are restricted access keys granted per Form within a Project to data collection clients in the field. Although both of these entities are backed by `Actor`s as we explain in the [Authentication section](/central-api-authentication) above, there is not yet any way to directly create or manipulate an Actor. Today, you can only create, manage, and delete Users and App Users.
 
-    Actors (and thus Users) may be granted rights via Roles. The `/roles` Roles API is open for all to access, which describes all defined roles on the server. Getting information for an individual role from that same API will reveal which verbs are associated with each role: some role might allow only `submission.create` and `submission.update`, for example.
+    Actors (and thus Users) may be granted rights via Roles. The `/roles` Roles API describes all defined roles on the server and is open for anyone to access. Getting information for an individual role from that same API will reveal which verbs are associated with each role: some role might allow only `submission.create` and `submission.update`, for example.
 
     Right now, there are four predefined system roles: Administrator (`admin`), Project Manager (`manager`), Data Collector (`formfill`), and App User (`app-user`). Administrators are allowed to perform any action upon the server, while Project Managers are allowed to perform any action upon the projects they are assigned to manage.
 
     Data Collectors can see all Forms in a Project and submit to them, but cannot see Submissions and cannot edit Form settings. Similarly, App Users are granted minimal rights: they can read Form data and create new Submissions on those Forms. While Data Collectors can perform these actions directly on the Central administration website by logging in, App Users can only do these things through Collect or a similar data collection client device.
 
-    The Roles API alone does not, however, tell you which Actors have been assigned with Roles upon which system objects. For that, you will need to consult the various Assignments resources. There are two, one under the API root (`/v1/assignments`), which manages assignments to the entire system, and another nested under each Project (`/v1/projects/…/assignments`) which manage assignments to that Project.
+    The Roles API alone does not, however, tell you which Actors have been assigned Roles upon which system objects. For that, you will need to consult the various Assignments resources. There are two, one under the API root (`/v1/assignments`), which manages assignments to the entire system, and another nested under each Project (`/v1/projects/…/assignments`) which manages assignments to that Project.
 - name: Project Management
   description: Apart from staff users ("Web Users" in the Central management interface)
-    and some site-wide configuration details like Usage Reporting, all of ODK Central's
+    and some sitewide configuration details like Usage Reporting, all of ODK Central's
     objects (Forms, Submissions, App Users) are partitioned by Project, and available
     only as subresources below the main Projects resource.
 - name: Form Management
@@ -670,7 +680,7 @@ tags:
 
     A Dataset is a named collection of [Entities](/central-api-entity-management/) that have the same properties.
 
-    A Dataset can be linked to Forms as Attachments. This will make it available to clients as an automatically-updating CSV.
+    A Dataset can be linked to Forms as Attachments. This will make it available to clients as an automatically updating CSV.
 
     **Related APIs:**
 
@@ -683,7 +693,7 @@ tags:
   description: |-
     _(introduced: version 2023.3)_
 
-    > ⚠️ In this API and in the related [ODK XForms specification](https://getodk.github.io/xforms-spec/entities), collections of `Entities` are referred to as `Datasets`. The term "Entity List" is used for this concept in the Central frontend UI, user facing documentation, and all other text intended for end users who are not developers.
+    > ⚠️ In this API and in the related [ODK XForms specification](https://getodk.github.io/xforms-spec/entities), collections of `Entities` are referred to as `Datasets`. The term "Entity List" is used for this concept in the Central frontend UI, user-facing documentation, and all other text intended for end users who are not developers.
 
     Entities are data objects that can be shared between Forms to support workflows with multiple steps. They can be created either through form design or through this API. A collection of `Entities` is a [Dataset](/central-api-dataset-management/).
 - name: OpenRosa Endpoints
@@ -721,7 +731,7 @@ tags:
   description: |-
     [OData](http://www.odata.org/) is a standard for sharing data and its schema between web services. It allows for interoperability with tools like Excel, Power BI or Tableau. If you want to use your data in a service that does not support the OData standard but does support JSON data sources, you can use the [data document](/central-api-odata-endpoints/#data-document) directly.
 
-    ODK Central implements the [4.0 Minimal Conformance level](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#_Toc505771292) of the specification. Our goal is to enable data analysis and reporting through powerful third-party tools, sending them the data over OData, rather than attempt to create our own analysis tools. Our implementation primarily targets [Microsoft Power BI](https://docs.microsoft.com/en-us/power-bi/desktop-connect-odata) and [Tableau](https://help.tableau.com/current/pro/desktop/en-us/examples_odata.htm), two tools with reasonably robust free offerings that provide versatile analysis and visualization of data.
+    ODK Central implements the [4.0 Minimal Conformance level](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#_Toc505771292) of the specification. Our goal is to enable data analysis and reporting through powerful third-party tools, sending them the data over OData, rather than attempting to create our own analysis tools. Our implementation primarily targets [Microsoft Power BI](https://docs.microsoft.com/en-us/power-bi/desktop-connect-odata) and [Tableau](https://help.tableau.com/current/pro/desktop/en-us/examples_odata.htm), two tools with reasonably robust free offerings that provide versatile analysis and visualization of data.
 
     While OData itself supports data of any sort of structure, Power BI and Tableau both think in terms of relational tables. Our current solution for representing ODK's `repeat` structures in OData is to treat every `repeat` in the `Form` definition as its own relational table, and we compute stable join IDs to relate the tables together.
 
@@ -741,17 +751,17 @@ tags:
   description: |-
     ODK Central supports two types of encryption:
 
-    1. The [old methodology](https://docs.getodk.org/encrypted-forms/), where you generate an RSA keypair and use it with locally-downloaded encrypted data to decrypt submissions. We refer to these sorts of keys in this documentation as "self-supplied keys."
+    1. The [old methodology](https://docs.getodk.org/encrypted-forms/), where you generate an RSA keypair and use it with locally downloaded encrypted data to decrypt submissions. We refer to these sorts of keys in this documentation as "self-supplied keys."
 
     2. Managed Encryption, where Central will generate and store an RSA keypair for you, secured under a passphrase that Central does not save. The CSV export path can then decrypt all records on the fly given the passphrase.
 
-    Given the self-supplied key case, Central does not understand how to decrypt records, and the CSV export will export only metadata fields (and no binary attachments) for encrypted records. You may retrieve each data resource over the REST API and decrypt them yourself, or use ODK Briefcase to do this.
+    Given the self-supplied key case, Central does not understand how to decrypt records, and the CSV export will export only metadata fields (and no binary attachments) for encrypted records. You may retrieve each data resource over the REST API and decrypt it yourself, or use ODK Briefcase to do this.
 
-    Managed Encryption is recommended for most people. The data is still encrypted "at rest" on the server, and the private key needed to decrypt the data is itself encrypted by the passphrase. Neither the passphrase nor the decrypted private key are ever stored; they are forgotten as soon as the server has finished the work at hand.
+    Managed Encryption is recommended for most people. The data is still encrypted "at rest" on the server, and the private key needed to decrypt the data is itself encrypted by the passphrase. Neither the passphrase nor the decrypted private key is ever stored; they are forgotten as soon as the server has finished the work at hand.
 
     The relevant API operations are documented inline above; here we guide you through what exists from a high level.
 
-    To invoke Project Manage Encryption, you may use the web management interface, or you may [POST /projects/…/key](/central-api-project-management/#enabling-project-managed-encryption).
+    To invoke Project Managed Encryption, you may use the web management interface, or you may [POST /projects/…/key](/central-api-project-management/#enabling-project-managed-encryption).
 
     To list all the encryption keys associated with the submissions on a given form, you can [GET /projects/…/forms/…/submissions/keys](/central-api-submission-management/#listing-encryption-keys). This is particularly useful for obtaining the integer numeric ID associated with each key, which will be necessary to decrypt the records, as well as for obtaining reminder hints about each passphrase.
 
@@ -763,7 +773,7 @@ tags:
   description: |-
     This is the authentication method used by the ODK Central Frontend packaged with Central Backend. Only `User`s can authenticate this way. It consists mostly of two steps:
 
-    1. **Logging in**: presenting an Email Address and a Password for verification, after which a new `Session` is created. Associated with the Session is an expiration and a bearer token. By default, sessions will expire 24 hours after they are created. This can be changed through the `default.sessionLifetime` configuration setting.
+    1. **Logging in**: presenting an Email Address and a Password for verification, after which a new `Session` is created. Associated with the Session are an expiration and a bearer token. By default, sessions will expire 24 hours after they are created. This can be changed through the `default.sessionLifetime` configuration setting.
     2. **Using the session**: each request to the API needs a header attached to it: `Authorization: Bearer {token}`. This authenticates that particular request as belonging to the Session we created by logging in.
 
     You might notice that Step 2 greatly resembles how OAuth 2.0 works. This was an intentional first step towards OAuth support, and should make the forward migration of your code easier down the road.
@@ -780,7 +790,7 @@ tags:
   description: |-
     App Users are only allowed to list and download forms, and upload new submissions to those forms. Primarily, this is to allow clients like ODK Collect to use the OpenRosa API (`/formList` and `/submission`), but any action in this API reference falling into those categories will be allowed.
 
-    Revoking an App User is same as deleting session token. You can do this by calling [DELETE /sessions/{appUser}](/central-api-authentication/#logging-out-current-session).
+    Revoking an App User is the same as deleting its session token. You can do this by calling [DELETE /sessions/{appUser}](/central-api-authentication/#logging-out-current-session).
 - name: Users
   x-parent-tag: Accounts and Users
   description: |-
@@ -790,7 +800,7 @@ tags:
   description: |-
     The Central frontend uses this API to save various user preferences, such as the sorting order of certain listings. When a user starts a new session, these preferences are loaded in as part of the [User object](/central-api-accounts-and-users/#getting-authenticated-user-details).
     
-    Preferences can be set site-wide or per-project.
+    Preferences can be set sitewide or per-project.
 - name: Actor Properties
   x-parent-tag: Accounts and Users
   description: |-
@@ -818,7 +828,7 @@ tags:
   description: |-
     _(introduced: version 0.5)_
   
-    There are multiple Assignments resources. This one, upon the API root (`/v1/assignments`), manages Role assignment to the entire system (e.g. if you are assigned a Role that gives you `form.create`, you may create a form anywhere on the entire server).
+    There are multiple Assignments resources. This one, upon the API root (`/v1/assignments`), manages Role assignment to the entire system (e.g., if you are assigned a Role that gives you `form.create`, you may create a form anywhere on the entire server).
   
     The [Project Assignments resource](/central-api-project-management/#project-assignments), nested under Projects, manages Role assignment to that Project in particular, and all objects within it. And the [Form Assignments resource](/central-api-form-management/#form-assignments) allows even more granular assignments, to specific Forms within a Project. All of these resources have the same structure and take and return the same data types.
   
@@ -838,7 +848,7 @@ tags:
 
     The [sitewide Assignments resource](/central-api-accounts-and-users/#assignments), at the API root, manages Role assignments for all objects across the server. Apart from this difference in scope, the introduction to that section contains information useful for understanding the following endpoints.
 
-    There are only one set of Roles, applicable to either scenario. There are not a separate set of Roles used only upon Projects or Forms.
+    The same set of Roles applies to both Projects and Forms.
 - name: Forms
   x-parent-tag: Form Management
   description: |-
@@ -862,7 +872,7 @@ tags:
 - name: Published Form Versions
   x-parent-tag: Form Management
   description: |-
-    All published versions of a Form are available read-only at the `/versions` subresource for reference, including the currently published version. You may read that version and its details, retrieve the Form definition, and any attachments associated with each version.
+    All published versions of a Form are available read-only at the `/versions` subresource for reference, including the currently published version. You may read that version and its details, and retrieve the Form definition and any attachments associated with each version.
 - name: Form Assignments
   x-parent-tag: Form Management
   description: |-
@@ -872,7 +882,7 @@ tags:
 
     The [sitewide Assignments resource](/central-api-accounts-and-users/#assignments), at the API root, manages Role assignments for all objects across the server. Apart from this difference in scope, the introduction to that section contains information useful for understanding the following endpoints.
 
-    There are only one set of Roles, applicable to either scenario. There are not a separate set of Roles used only upon Projects or Forms.
+    There is only one set of Roles, applicable to either scenario. There is no separate set of Roles used only for Projects or Forms.
 - name: Public Access Links
   x-parent-tag: Form Management
   description: |-
@@ -888,9 +898,9 @@ tags:
   description: |-
     _(introduced: version 2022.3)_
 
-    Datasets are created and updated through Forms. Dataset-related Forms follow [the entities sub-spec](https://getodk.github.io/xforms-spec/entities) of the ODK XForms specification that allow them to define a Dataset and a mapping of Form Fields to Dataset Properties. Submissions from such a Form can create Entities within the Dataset defined in the Form.
+    Datasets are created and updated through Forms. Dataset-related Forms follow [the entities sub-spec](https://getodk.github.io/xforms-spec/entities) of the ODK XForms specification that allows them to define a Dataset and a mapping of Form Fields to Dataset Properties. Submissions from such a Form can create Entities within the Dataset defined in the Form.
 
-    Currently, Datasets and Dataset Properties are purely additive. Multiple Forms can add Properties to the same Dataset and multiple Forms can create Entities in the same Dataset. Not all Properties of a Dataset have to be included in a Form for that Dataset. For example, one Form publishing to a Dataset called `trees` could add `location` and `species`, while another could add `species` and `circumference`. The Properties of the Dataset would be the union of Properties from all Forms for that Dataset (`location`, `species`, `circumference`). Note that it is not necessary that a Form will save to all Properties of a Dataset, so the endpoint also returns a `inForm` flag for each property which is true only if the Form affects that Property.
+    Currently, Datasets and Dataset Properties are purely additive. Multiple Forms can add Properties to the same Dataset and multiple Forms can create Entities in the same Dataset. Not all Properties of a Dataset have to be included in a Form for that Dataset. For example, one Form publishing to a Dataset called `trees` could add `location` and `species`, while another could add `species` and `circumference`. The Properties of the Dataset would be the union of Properties from all Forms for that Dataset (`location`, `species`, `circumference`). Note that a Form does not need to save to all Properties of a Dataset, so the endpoint also returns an `inForm` flag for each property which is true only if the Form affects that Property.
 
     The following endpoints return the Dataset(s) that Submissions of that Form will populate. They also return all of the Entity Properties for each Dataset and indicate which ones are mapped to Fields in the specified Form.
 - name: Submissions
@@ -898,7 +908,7 @@ tags:
   description: |-
     `Submission`s are available as a subresource under `Form`s. So, for instance, `/v1/projects/1/forms/myForm/submissions` refers only to the Submissions that have been submitted to the Form `myForm`.
 
-    Once created (which, like with Forms, is done by way of their XML data rather than a JSON description), it is possible to retrieve and export Submissions in a number of ways, as well as to access the multimedia `Attachment`s associated with each Submission.
+    Once Submissions have been created from XML data rather than a JSON description, they can be retrieved and exported in a number of ways. You can also access the multimedia `Attachment`s associated with each Submission.
 - name: Comments
   x-parent-tag: Submission Management
   description: |-
@@ -936,7 +946,7 @@ tags:
 
     To facilitate testing, there is an alternative collection of OpenRosa endpoints that will give access to the draft version of a form and allow submitting test submissions to it. If you are using User or App User authentication, you can use the following resources without the `/test/{token}` prefix with your existing authentication.
 
-    Otherwise, and in particular if you plan to test your form in Collect or another OpenRosa-compliant client, you will likely want to use the `/test` Draft Token prefix. It functions similarly to the standard OpenRosa support, with App User authentication, but instead of a `/key` route prefix they feature a `/test` route prefix, and they point directly at each form (example: `/test/lSpA…EjR7/projects/1/forms/myform/draft`).
+    Otherwise, and in particular if you plan to test your form in Collect or another OpenRosa-compliant client, you will likely want to use the `/test` Draft Token prefix. These endpoints function similarly to the standard OpenRosa endpoints with App User authentication, but use a `/test` route prefix instead of `/key` and point directly at each Form (example: `/test/lSpA…EjR7/projects/1/forms/myform/draft`).
 
     You can get the appropriate Draft Token for any given draft by [requesting the Draft Form](/central-api-form-management/#getting-draft-form-details).
 
@@ -984,8 +994,8 @@ tags:
     * `user.update` when User information is updated, like email or password.
     * `user.assignment.create` when a User is assigned to a Server Role.
     * `user.assignment.delete` when a User is unassigned from a Server Role.
-    * `user.preference.update` when a site-wide or project-specific User preference is set or updated.
-    * `user.preference.delete` when a site-wide or project-specific User preference is removed.
+    * `user.preference.update` when a sitewide or project-specific User preference is set or updated.
+    * `user.preference.delete` when a sitewide or project-specific User preference is removed.
     * `user.session.create` when a User logs in.
     * `user.delete` when a User is deleted.
     * `project.create` when a new Project is created.
@@ -1017,14 +1027,14 @@ tags:
     * `actor_property.create` when a new actor property name is registered for a project.
     * `submission.create` when a new Submission is created.
     * `submission.update` when a Submission's metadata is updated.
-    * `submission.update.version` when a Submission XML data is updated.
+    * `submission.update.version` when a Submission's XML data is updated.
     * `submission.attachment.update` when a Submission Attachment binary is set or cleared.
     * `submission.delete` when a Submission is soft-deleted.
     * `submission.purge` when soft-deleted Submissions are purged.
     * `submission.restore` when a Submission is restored.
-    * `submission.backlog.hold` when an Entity Submission is first held in processing backlog.
+    * `submission.backlog.hold` when an Entity Submission is first held in the processing backlog.
     * `submission.backlog.reprocess` when an Entity Submission is reprocessed and removed from the backlog.
-    * `submission.backlog.force` when an Entity Submission is force-processed after being in backlog.
+    * `submission.backlog.force` when an Entity Submission is force-processed after being in the backlog.
     * `dataset.create` when a Dataset is created.
     * `dataset.update` when a Dataset is updated.
     * `dataset.update.publish` when a Dataset is published.
@@ -1036,7 +1046,7 @@ tags:
     * `entity.update.resolve` when an Entity conflict is resolved.
     * `entity.delete` when an Entity is deleted.
     * `entity.restore` when a deleted Entity is restored.
-    * `entity.purge` when a deleted Entity is purged (ppermanently deleted).
+    * `entity.purge` when a deleted Entity is purged (permanently deleted).
     * `entity.bulk.upsert` when Entities are created or updated in bulk.
     * `entity.bulk.delete` when Entities are deleted in bulk.
     * `entity.bulk.restore` when Entities are restored in bulk.
@@ -1205,7 +1215,7 @@ paths:
       - Session Authentication
       summary: Logging out / Revoking an App User
       description: |-
-        Logging out is not strictly necessary for Web Users; all sessions expire 24 hours after they are created. But it can be a good idea, in case someone else manages to steal your token. It is also the way Public Link and App User access are revoked. To do so, issue a `DELETE` request to that token resource.
+        Logging out is not strictly necessary for Web Users; all sessions expire 24 hours after they are created. But it can be a good idea, in case someone else manages to steal your token. It is also how access for Public Links and App Users is revoked. To do so, issue a `DELETE` request to that token resource.
         
         **Revoking an App User**
 
@@ -1255,7 +1265,7 @@ paths:
 
         Optionally, a `q` querystring parameter may be provided to filter the returned users by any given string. The search is performed via a [trigram similarity index](https://www.postgresql.org/docs/14/pgtrgm.html) over both the Email and Display Name fields, and results are ordered by match score, best matches first. Note that short search terms (less than 4 or 5 characters) may not return any results. Try a longer search if nothing is appearing.
 
-        If a `q` parameter is given, and it exactly matches an email address that exists in the system, that user's details will always be returned, even for actors who cannot `user.list`. The request must still authenticate as a valid Actor. This allows non-Administrators to choose a user for an action (eg grant rights) without allowing full search.
+        If a `q` parameter is given, and it exactly matches an email address that exists in the system, that user's details will always be returned, even for actors who cannot `user.list`. The request must still authenticate as a valid Actor. This allows non-Administrators to choose a user for an action (e.g., grant rights) without allowing full search.
 
         Actors who cannot `user.list` will always receive `[]` with a `200 OK` response.
       operationId: listAllUsers
@@ -1308,7 +1318,7 @@ paths:
                 password:
                   type: string
                   description: If provided, the User account will be created with
-                    this password. Otherwise, the user will still be able set their
+                    this password. Otherwise, the user will still be able to set their
                     own password later.
               example:
                 email: my.email.address@getodk.org
@@ -1466,7 +1476,7 @@ paths:
 
         * and should the user attempt to reset their password, they will receive an email informing them that their account has been removed.
 
-        The User record will remain on file within the database, so that when for example information about the creator of a Form or Submission is requested, basic details are still available on file. A new User account may be created with the same email address as any deleted accounts.
+        The User record will remain on file within the database, so that when, for example, information about the creator of a Form or Submission is requested, basic details are still available on file. A new User account may be created with the same email address as any deleted accounts.
       operationId: deleteUser
       parameters:
       - name: actorId
@@ -1624,7 +1634,7 @@ paths:
               - propertyValue
               properties:
                 propertyValue:
-                  description: The preference to be stored. It may be of any json-serializable type.
+                  description: The preference to be stored. It may be of any JSON-serializable type.
               example:
                 propertyValue: true
         required: true
@@ -1663,7 +1673,7 @@ paths:
           example: "frobwazzleEnabled"
       responses:
         "200":
-          description: The preference was stored
+          description: The preference was deleted
           content:
             application/json:
               schema:
@@ -1696,7 +1706,7 @@ paths:
               - propertyValue
               properties:
                 propertyValue:
-                  description: The preference to be stored. It may be of any json-serializable type.
+                  description: The preference to be stored. It may be of any JSON-serializable type.
               example:
                 propertyValue: true
         required: true
@@ -1867,7 +1877,7 @@ paths:
       tags:
       - Users
       summary: Directly updating a user password
-      description: To directly update a user password, you will need to reprove the
+      description: To directly update a user password, you will need to verify the
         user's intention by supplying the `old` password alongside the `new`. If you
         simply want to initiate an email-based password reset process, see the following
         endpoint.
@@ -1911,14 +1921,14 @@ paths:
     post:
       tags:
       - Users
-      summary: Initating a password reset
+      summary: Initiating a password reset
       description: |-
-        Anybody can initate a reset of any user's password. An email will be sent with instructions on how to complete the password reset; it contains a token that is required to complete the process.
+        Anybody can initiate a reset of any user's password. An email will be sent with instructions on how to complete the password reset; it contains a token that is required to complete the process.
 
         The optional query parameter `invalidate` may be set to `true` to immediately invalidate the user's current password, regardless of whether they complete the reset process. This can be done if, for example, their password has been compromised. In order to do this, though, the request must be performed as an authenticated user with permission to do this. If invalidation is attempted without the proper permissions, the entire request will fail.
 
-        If the email address provided does not match any user in the system, that address will still be sent an email informing them of the attempt and that no account was found.
-      operationId: initatePasswordReset
+        If the email address provided does not match any user in the system, an email will still be sent to that address explaining the attempt and stating that no account was found.
+      operationId: initiatePasswordReset
       parameters:
       - name: invalidate
         in: query
@@ -2220,7 +2230,7 @@ paths:
       - App Users
       summary: Deleting an App User
       description: |-
-        You don't have to delete a `App User` in order to cut off its access. Using a `User`'s credentials you can simply [log the App User's session out](/central-api-authentication/#logging-out-current-session) using its token. This will end its session without actually deleting the App User, which allows you to still see it in the configuration panel and inspect its history. This is what the administrative panel does when you choose to "Revoke" the App User.
+        You don't have to delete an `App User` in order to cut off its access. Using a `User`'s credentials you can simply [log the App User's session out](/central-api-authentication/#logging-out-current-session) using its token. This will end its session without actually deleting the App User, which allows you to still see it in the configuration panel and inspect its history. This is what the administrative panel does when you choose to "Revoke" the App User.
 
         That said, if you do wish to delete the App User altogether, you can do so by issuing a `DELETE` request to its resource path. App Users cannot delete themselves.
       operationId: deleteAppUser
@@ -2401,7 +2411,7 @@ paths:
       description: |-
         This will list every server-wide assignment, in the form of `actorId`/`roleId` pairs. It will _not_ list Project-specific Assignments. To find those, you will need the [Assignments subresource](/central-api-project-management/#project-assignments) within Projects.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` object. The Role reference remains a numeric ID.
       operationId: listAllAssignments
       responses:
         "200":
@@ -2501,7 +2511,7 @@ paths:
     delete:
       tags:
       - Assignments
-      summary: Stripping an Role Assignment from an Actor
+      summary: Stripping a Role Assignment from an Actor
       description: Given a `roleId`, which may be a numeric ID or a string role `system`
         name, and a numeric `actorId`, unassigns that Role from that Actor across
         the entire server.
@@ -2539,7 +2549,7 @@ paths:
 
         Currently, there are no paging or filtering options, so listing `Project`s will get you every Project you have access to.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to additionally retrieve the `appUsers` count of App Users and `forms` count of Forms within the Project, as well as the `lastSubmission` timestamp of the latest submission to any for in the project, if any.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to additionally retrieve the `appUsers` count of App Users and `forms` count of Forms within the Project, as well as the `lastSubmission` timestamp of the latest submission to any form in the project, if any.
       operationId: listProjects
       parameters: 
         - name: forms
@@ -2547,7 +2557,7 @@ paths:
           description: |-
             _(introduced: Version 1.5)_ 
             
-            If set to true then endpoint also returns the Forms that the authenticated Actor is allowed to see, with those Forms nested within their corresponding Project under a new parameter `formList`. The returned Forms will match structure of Forms requested with extended metadata (including additional `lastSubmission` timestamp and `submissions` and `reviewStates` counts)
+            If set to true, the endpoint also returns the Forms that the authenticated Actor is allowed to see, with those Forms nested within their corresponding Project under a new parameter `formList`. The returned Forms will match the structure of Forms requested with extended metadata (including an additional `lastSubmission` timestamp and `submissions` and `reviewStates` counts)
           schema:
             type: boolean
           example: "true"
@@ -2556,7 +2566,7 @@ paths:
           description: |-
             _(introduced: Version 2023.4)_ 
             
-            If set to true then endpoint also returns the Datasets that the authenticated Actor is allowed to see, with those Datasets nested within their corresponding Project under a new parameter `datasetList`. The returned Datasets will match structure of Datasets requested with extended metadata (including additional `lastEntity` timestamp and `entities`)
+            If set to true, the endpoint also returns the Datasets that the authenticated Actor is allowed to see, with those Datasets nested within their corresponding Project under a new parameter `datasetList`. The returned Datasets will match the structure of Datasets requested with extended metadata (including an additional `lastEntity` timestamp and `entities`)
           schema:
             type: boolean
           example: "true"
@@ -2660,7 +2670,7 @@ paths:
       description: |-
         To get just the details of a single Project, `GET` its single resource route by its numeric ID.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to additionally retrieve the `appUsers` count of App Users and `forms` count of forms within the Project, as well as the `lastSubmission` timestamp of the latest submission to any for in the project, if any.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to additionally retrieve the `appUsers` count of App Users and `forms` count of forms within the Project, as well as the `lastSubmission` timestamp of the latest submission to any form in the project, if any.
 
         In addition, the extended metadata version of this endpoint (but not the overall Project listing) returns an array of the `verbs` the authenticated Actor is able to perform on/within the Project.
       operationId: getProjectDetails
@@ -2724,7 +2734,7 @@ paths:
 
         For this purpose, we offer this `PUT` resource, which allows a deep update of Project metadata, Form metadata, and Form Assignment metadata at once and transactionally using a nested data format.
 
-        One important mechanic to note immediately here is that we follow true `PUT` semantics, meaning that the data you provide is not merged with existing data to form an update. With our usual `PATCH` endpoints, we do this kind of merging and so data that you don't explicitly pass us is left alone. Because we allow the deletion of Form Assignments by way of omission with this API, we treat _all_ omissions as an explicit specification to null the omitted field. This means that, for example, you must always re-specify the Project name, the Project description, and archival flag with every `PUT`.
+        One important mechanic to note immediately here is that we follow true `PUT` semantics, meaning that the data you provide is not merged with existing data to form an update. With our usual `PATCH` endpoints, we do this kind of merging and so data that you don't explicitly pass us is left alone. Because we allow the deletion of Form Assignments by way of omission with this API, we treat _all_ omissions as an explicit specification to null the omitted field. This means that, for example, you must always re-specify the Project name, the Project description, and the archival flag with every `PUT`.
 
         This adherence to `PUT` semantics would normally imply that Forms could be created or deleted by way of this request, but such an operation could become incredibly complex. We currently return a `501 Not Implemented` error if you supply nested Form information but you do not give us exactly the entire set of extant Forms.
 
@@ -3055,7 +3065,7 @@ paths:
       description: |-
         This will list every assignment upon this Project, in the form of `actorId`/`roleId` pairs.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` object. The Role reference remains a numeric ID.
       operationId: listAllProjectAssignments
       parameters:
       - name: projectId
@@ -3217,9 +3227,9 @@ paths:
       - Project Assignments
       summary: Seeing all Form Assignments within a Project
       description: |-
-        Returns a summary of all _Form-specific_ Assignments within this Project. This endpoint is meant to simplify the task of summarizing all Form permissions within a Project at a glance and in one transactional request. Because it is necessary to specify which Form each Assignment is attached to, returned results form this endpoint include an `xmlFormId` field.
+        Returns a summary of all _Form-specific_ Assignments within this Project. This endpoint is meant to simplify the task of summarizing all Form permissions within a Project at a glance and in one transactional request. Because it is necessary to specify which Form each Assignment is attached to, returned results from this endpoint include an `xmlFormId` field.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID and the Form reference remains a string ID.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` object. The Role reference remains a numeric ID and the Form reference remains a string ID.
 
         Extended responses also include a `tokenActive` boolean indicating whether the Actor currently has an active token. This is `true` for App Users and Public Links unless they have been revoked. It is always `false` for other types of Actors.
       operationId: getProjectFormAssignments
@@ -3268,7 +3278,7 @@ paths:
       description: |-
         Like the [Form Assignments summary API](/central-api-form-management/#listing-all-form-assignments), but filtered by some `roleId`.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID and the Form reference remains a string ID.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` object. The Role reference remains a numeric ID and the Form reference remains a string ID.
 
         Extended responses also include a `tokenActive` boolean indicating whether the Actor currently has an active token. This is `true` for App Users and Public Links unless they have been revoked. It is always `false` for other types of Actors.
       operationId: getRoleSpecificProjectFormAssignments
@@ -3406,13 +3416,13 @@ paths:
 
         As of Version 0.8, Forms will by default be created in Draft state, accessible under `/projects/…/forms/…/draft`. The Form itself will not have a public XML definition, and will not appear for download onto mobile devices. You will need to [publish the form](/central-api-form-management/#publishing-a-draft-form) to finalize it for data collection. To disable this behaviour, and force the new Form to be immediately ready, you can pass the querystring option `?publish=true`.
 
-        For XLSForm upload, either `.xls` or `.xlsx` are accepted. You must provide the `Content-Type` request header corresponding to the file type: `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` for `.xlsx` files, and `application/vnd.ms-excel` for `.xls` files. You must also provide an `X-XlsForm-FormId-Fallback` request header with the `formId` you want the resulting form to have, if the spreadsheet does not already specify. This header field accepts percent-encoded values to support Unicode characters and other non-ASCII values.
+        For XLSForm upload, only `.xlsx` is accepted and you must provide the `Content-Type` request header `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. You must also provide an `X-XlsForm-FormId-Fallback` request header with the `formId` you want the resulting form to have, if the spreadsheet does not already specify one. This header field accepts percent-encoded values to support Unicode characters and other non-ASCII values.
 
-        By default, any XLSForm conversion Warnings will fail this request and return the warnings rather than use the converted XML to create a form. To override this behaviour, provide a querystring flag `?ignoreWarnings=true`. Conversion Errors will always fail this request.
+        If an XLSForm conversion produces any warnings, the request will fail and return those warnings instead of using the converted XML to create a Form. To override this behaviour, provide a querystring flag `?ignoreWarnings=true`. Conversion Errors will always fail this request.
 
         The API will currently check the XML's structure in order to extract the information we need about it, but ODK Central does _not_ run comprehensive validation on the full contents of the XML to ensure compliance with the ODK specification. Future versions will likely do this, but in the meantime you will have to use a tool like [ODK Validate](https://getodk.org/use/validate/) to be sure your Forms are correct.
 
-        You will get following workflow warnings while creating a new form or uploading a new version of an existing form:
+        You will get the following workflow warnings while creating a new form or uploading a new version of an existing form:
 
         - Structural Change: Returned when the uploaded definition of the form removes, renames or moves a field to a different group/repeat. [Learn more](https://docs.getodk.org/central-forms/#central-forms-updates)
 
@@ -3420,7 +3430,7 @@ paths:
 
         **Creating Datasets with Forms**
 
-        Starting from Version 2022.3, a Form can also create a Dataset by defining a Dataset schema in the Form definition (XForms XML or XLSForm). When a Form with a Dataset schema is uploaded, a Dataset and its Properties are created. The state of the Dataset is dependent on the state of the Form; you will need to publish the Form to publish the Dataset. Datasets in the Draft state are not returned in [Dataset APIs](/central-api-dataset-management), however the [Related Datasets](/central-api-form-management/#draft-form-dataset-diff) API for the Form can be called to get the Dataset and its Properties.
+        Starting from Version 2022.3, a Form can also create a Dataset by defining a Dataset schema in the Form definition (XForms XML or XLSForm). When a Form with a Dataset schema is uploaded, a Dataset and its Properties are created. The state of the Dataset is dependent on the state of the Form; you will need to publish the Form to publish the Dataset. Datasets in the Draft state are not returned in [Dataset APIs](/central-api-dataset-management); however, the [Related Datasets](/central-api-form-management/#draft-form-dataset-diff) API for the Form can be called to get the Dataset and its Properties.
 
         It is possible to define the schema of a Dataset in multiple Forms. Such Forms can be created and published in any order. Publishing any of the Forms will also publish the Dataset and will generate a `dataset.create` event; `dataset.update` events are generated in Audit logs when a Form adds a new property in the Dataset. The state of a Property of a Dataset is also dependent on the state of the Form that FIRST defines that Property, which means if a Form is in the Draft state then the Properties defined by that Form will not appear in the [.csv file](/central-api-dataset-management/#download-dataset) of the Dataset.
       operationId: createForm
@@ -3441,14 +3451,13 @@ paths:
         example: "false"
       - name: publish
         in: query
-        description: Defaults to `false`. Set to `true` if you want the Form to skip
-          the Draft state to Published.
+        description: Defaults to `false`. Set to `true` if you want the Form to skip the Draft state and be published immediately.
         schema:
           type: boolean
         example: "false"
       - name: X-XlsForm-FormId-Fallback
         in: header
-        description: e.g. filename.xlsx
+        description: e.g., filename.xlsx
         schema:
           type: string
         example: filename.xlsx
@@ -3487,7 +3496,7 @@ paths:
                     type: string
                     description: If it exists, this is the survey ID of this Form
                       on Enketo at `/-`. This will be the ID of the published version
-                      if it exists, otherwise it will be the draft ID. Only a cookie-authenticated
+                      if it exists; otherwise it will be the draft ID. Only a cookie-authenticated
                       user may access the preview through Enketo.
                   hash:
                     type: string
@@ -3757,7 +3766,7 @@ paths:
                     type: string
                     description: If it exists, this is the survey ID of this Form
                       on Enketo at `/-`. This will be the ID of the published version
-                      if it exists, otherwise it will be the draft ID. Only a cookie-authenticated
+                      if it exists; otherwise it will be the draft ID. Only a cookie-authenticated
                       user may access the preview through Enketo.
                   hash:
                     type: string
@@ -3904,7 +3913,7 @@ paths:
                     </model>
 
                   </h:head>
-                  </h:body>
+                  <h:body>
                     <input ref="/data/name">
                       <label>What is your name?</label>
                     </input>
@@ -3949,9 +3958,7 @@ paths:
       tags:
       - Individual Form
       summary: Listing Form Attachments
-      description: This endpoint allows you to fetch the list of expected attachment
-        files, and will tell you whether the server is in possession of each file
-        or not, and a hash of the file contents. To modify an attachment, you'll need to
+      description: This endpoint allows you to fetch the list of expected attachment files, indicates whether the server has each file, and provides a hash of the file contents. To modify an attachment, you'll need to
         create a Draft. The property `datasetExists` indicates whether  the attachment is
         a link to a Dataset instead of an actual file.
       operationId: listFormAttachments
@@ -4002,7 +4009,7 @@ paths:
         2. a type derived from the file extension, or if none found
         3. `application/octet-stream`
 
-        This endpoint supports `ETag`, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in `ETag` header, you can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive `304 Not Modified` response otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in the `ETag` header. You can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: downloadFormAttachment
       parameters:
       - name: projectId
@@ -4149,7 +4156,7 @@ paths:
 
         A Form also cannot be restored if a related Dataset has been deleted or if a Dataset property that the Form wrote to has been deleted since the Form was deleted. In that case, a 409 is returned.
 
-        This `/restore` URL uses the numeric ID of the Form (now returned by the `/forms?deleted=true` endpoint) rather than the `xmlFormId` to unambigously restore. Note that the numeric ID of a Form is not returned by default on the [Form list](/central-api-form-management/#list-all-forms) and is only returned when listing deleted Forms.
+        This `/restore` URL uses the numeric ID of the Form (now returned by the `/forms?deleted=true` endpoint) rather than the `xmlFormId` to restore the Form unambiguously. Note that the numeric ID of a Form is not returned by default on the [Form list](/central-api-form-management/#list-all-forms) and is only returned when listing deleted Forms.
       operationId: restoreForm
       parameters:
       - name: projectId
@@ -4224,7 +4231,7 @@ paths:
       - Draft Form
       summary: Creating a Draft Form
       description: |-
-        `POST`ing here will create a new Draft Form on the given Form. For the most part, it takes the same parameters as the [Create Form request](/central-api-form-management/#creating-a-new-form): you can submit XML or Excel files, you can provide `ignoreWarnings` if you'd like.
+        `POST`ing here will create a new Draft Form on the given Form. For the most part, it takes the same parameters as the [Create Form request](/central-api-form-management/#creating-a-new-form): you can submit XML or Excel files, and you can provide `ignoreWarnings` if you'd like.
 
         Additionally, however, you may `POST` with no `Content-Type` and an empty body to create a Draft Form with a copy of the definition (XML, XLS, etc) that is already published, if there is one. This can be useful if you don't wish to update the Form definition itself, but rather one or more Form Attachments.
 
@@ -4238,7 +4245,7 @@ paths:
 
         The `xmlFormId`, however, must exactly match that of the Form overall, or the request will be rejected.
 
-        Starting from Version 2022.3, a Draft Form can also create or update a Dataset by defining a Dataset schema in the Form definition. The state of the Dataset and its Properties is dependent on the state of the Form, see [Creating a new form](/central-api-form-management/#creating-a-new-form) for more details.
+        Starting from Version 2022.3, a Draft Form can also create or update a Dataset by defining a Dataset schema in the Form definition. The state of the Dataset and its Properties is dependent on the state of the Form. See [Creating a new form](/central-api-form-management/#creating-a-new-form) for more details.
       operationId: createDraftForm
       parameters:
       - name: projectId
@@ -4264,7 +4271,7 @@ paths:
         example: "false"
       - name: X-XlsForm-FormId-Fallback
         in: header
-        description: e.g. filename.xlsx
+        description: e.g., filename.xlsx
         schema:
           type: string
         example: filename.xlsx
@@ -4394,7 +4401,7 @@ paths:
         you can get that file back by adding `.xls` or `.xlsx` as appropriate to the
         Draft Form resource path.
 
-        This endpoint supports `ETag`, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in `ETag` header, you can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive `304 Not Modified` response otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in the `ETag` header. You can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: retrieveDraftFormXls
       parameters:
       - name: projectId
@@ -4478,7 +4485,7 @@ paths:
         the type supplied at upload time, or `text/csv` in the case of a linked Dataset, or `application/octet-stream` otherwise)
         will be given.
 
-        This endpoint supports `ETag`, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in `ETag` header, you can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive `304 Not Modified` response otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in the `ETag` header. You can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: downloadDraftFormAttachment
       parameters:
       - name: projectId
@@ -4497,7 +4504,7 @@ paths:
         example: simple
       - name: filename
         in: path
-        description: The name of tha attachment.
+        description: The name of the attachment.
         required: true
         schema:
           type: string
@@ -4582,7 +4589,7 @@ paths:
         example: simple
       - name: filename
         in: path
-        description: The name of tha attachment.
+        description: The name of the attachment.
         required: true
         schema:
           type: string
@@ -4601,9 +4608,9 @@ paths:
       description: |-
         _(introduced: version 2022.3)_
 
-        This endpoint can update a Form Attachment's link to a Dataset. You can use this to link or unlink a Dataset to a Form Attachment. Linking of a Dataset to the Attachment only happens if the Attachment type is `file` and there is a Dataset with the exact name of the Attachment (excluding extension `.csv`) in the Project. For example, if the Form definition includes an Attachment named `people.csv`, then it can be linked to a Dataset named `people`. Pay special attention to letter case and spaces.
+        This endpoint can update a Form Attachment's link to a Dataset. You can use this to link a Dataset to, or unlink it from, a Form Attachment. Linking of a Dataset to the Attachment only happens if the Attachment type is `file` and there is a Dataset with the exact name of the Attachment (excluding the extension `.csv`) in the Project. For example, if the Form definition includes an Attachment named `people.csv`, then it can be linked to a Dataset named `people`. Pay special attention to letter case and spaces.
 
-        When linking a Dataset, if there is any existing file attached then it will be removed.
+        When a Dataset is linked, any existing attached file is removed.
       operationId: linkDatasetToDraftFormAttachment
       parameters:
       - name: projectId
@@ -4757,7 +4764,7 @@ paths:
 
         Once the Draft is published, there will no longer be a Draft version of the form.
 
-        Starting with Version 2022.3, publishing a Draft Form that defines a Dataset schema will also publish the Dataset. It will generate `dataset.create` event in Audit logs and make the Dataset available in [Datasets APIs](/central-api-dataset-management). If the Dataset is already published and the Form adds new properties then `dataset.update` event will be generated.
+        Starting with Version 2022.3, publishing a Draft Form that defines a Dataset schema will also publish the Dataset. It will generate a `dataset.create` event in Audit logs and make the Dataset available in [Datasets APIs](/central-api-dataset-management). If the Dataset is already published and the Form adds new properties then a `dataset.update` event will be generated.
       operationId: publishDraftForm
       parameters:
       - name: projectId
@@ -4975,7 +4982,7 @@ paths:
                     </model>
 
                   </h:head>
-
+                  <h:body>
                     <input ref="/data/name">
                       <label>What is your name?</label>
                     </input>
@@ -4993,7 +5000,7 @@ paths:
         you can get that file back by adding `.xls` or `.xlsx` as appropriate to the
         Form Version resource path.
 
-        This endpoint supports `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in `ETag` header. If you pass that value in the `If-None-Match` header of a subsequent request, then if the file has not been changed since the previous request, you will receive `304 Not Modified` response; otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in the `ETag` header. If you pass that value in the `If-None-Match` header of a subsequent request, then if the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: retrieveFormVersionXls
       parameters:
       - name: projectId
@@ -5093,7 +5100,7 @@ paths:
         2. a type derived from the file extension, or if none found
         3. `application/octet-stream`
 
-        This endpoint supports `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in `ETag` header. If you pass that value in the `If-None-Match` header of a subsequent request, then if the file has not been changed since the previous request, you will receive `304 Not Modified` response; otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in the `ETag` header. If you pass that value in the `If-None-Match` header of a subsequent request, then if the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: downloadFormVersionAttachment
       parameters:
       - name: projectId
@@ -5120,7 +5127,7 @@ paths:
         example: one
       - name: filename
         in: path
-        description: The name of tha attachment.
+        description: The name of the attachment.
         required: true
         schema:
           type: string
@@ -5245,7 +5252,7 @@ paths:
       description: |-
         This will list every assignment upon this Form, in the form of `actorId`/`roleId` pairs.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` objects. The Role reference remains a numeric ID.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to expand the `actorId` into a full `actor` object. The Role reference remains a numeric ID.
       operationId: listAllFormAssignments
       parameters:
       - name: projectId
@@ -5530,7 +5537,7 @@ paths:
               properties:
                 displayName:
                   type: string
-                  description: The name of the Link, for keeping track of. This name
+                  description: The name used to identify and keep track of the Link. This name
                     is displayed on the Central administration website but not to
                     survey respondents.
                 once:
@@ -6060,7 +6067,7 @@ paths:
         schema:
           type: string
         example: "/some_group/some_geopoint"
-        description: Extract geoinformation from the specified field. At most one field can be specified. If no field is specified, the first geofield not part of any repeatgroup is extracted from.
+        description: Extract geoinformation from the specified field. At most one field can be specified. If no field is specified, the first geofield not part of any repeat group is extracted from.
       responses:
         "200":
           description: OK
@@ -6071,7 +6078,7 @@ paths:
                   Submission geodata, in [GeoJSON](https://geojson.org) format.
                   Geodata is grouped by submission. Submissions are represented as a GeoJSON "feature".
                   
-                  When the provenance of the geodata (the form's field path) is not evident from the request, the origin field path of the geodata will be denoted in a `fieldpath` property in the feature's GeoJSON `properties` object. This is the case in when no `fieldpath` query parameter is present, as in that situation the first geopoint-, geotrace-, or geoshape-field (not in any repeatgroup) of the form is used. And thus as forms get revised, what is the first geo-type field (not in any repeatgroup) may change; without the `fieldpath` extra information, the data provenance would be unclear. 
+                  When the provenance of the geodata (the form's field path) is not evident from the request, the origin field path of the geodata will be denoted in a `fieldpath` property in the feature's GeoJSON `properties` object. This is the case when no `fieldpath` query parameter is present, as in that situation the first geopoint-, geotrace-, or geoshape-field (not in any repeat group) of the form is used. And thus, as Forms are revised, the first geographic field outside a repeat group may change; without the `fieldpath` extra information, the data provenance would be unclear. 
                 type: object
               example:
                 {
@@ -6119,7 +6126,7 @@ paths:
 
         As of version 1.4, a `deviceId` and `userAgent` will also be returned with each submission. The client device may transmit these extra metadata when the data is submitted. If it does, those fields will be recognized and returned here for reference. Here, only the initial `deviceId` and `userAgent` will be reported. If you wish to see these metadata for any submission edits, including the most recent edit, you will need to [list the versions](/central-api-submission-management/#listing-versions).
 
-        As of version 2023.2, this API returns `currentVersion` that contains metadata of the most recent version of the Submission.
+        As of version 2023.2, this API returns a `currentVersion` that contains metadata of the most recent version of the Submission.
 
         This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to return a `submitter` data object alongside the `submitterId` Actor ID reference.
       operationId: getSubmissionMetadata
@@ -6198,7 +6205,7 @@ paths:
                   updatedAt: 2018-04-18T23:42:11.406Z
                   deletedAt: 2018-04-18T23:42:11.406Z
         "301":
-          description: Returns 301 with URL of the specific Submission version if `instanceId` of a Submission edit is provided
+          description: Returns a 301 response with the URL of the specific Submission version if the `instanceId` of a Submission edit is provided
           content:
             text/html:
               example: "<Redirects to correct Submission URL>"
@@ -6309,7 +6316,7 @@ paths:
       description: |-
         Currently, the only updatable _metadata_ on a Submission is its `reviewState`. To update the submission _data_ itself, please see [Updating Submission data](/central-api-submission-management/#updating-submission-data).
 
-        Starting with Version 2022.3, changing the `reviewState` of a Submission to `approved` can create an Entity in a Dataset if the corresponding Form maps Dataset Properties to Form Fields. If an Entity is created successfully then an `entity.create` event is logged in Audit logs, else `entity.error` is logged.
+        Starting with Version 2022.3, changing the `reviewState` of a Submission to `approved` can create an Entity in a Dataset if the corresponding Form maps Dataset Properties to Form Fields. If an Entity is created successfully, an `entity.create` event is logged in the audit logs; otherwise, an `entity.error` event is logged.
       operationId: updateSubmissionMetadata
       parameters:
       - name: projectId
@@ -6612,11 +6619,11 @@ paths:
 
         You can exclude the media attachments from the ZIP file by specifying `?attachments=false`.
 
-        If [Project Managed Encryption](/central-api-encryption) is being used, additional querystring parameters may be provided in the format `{keyId}={passphrase}` for any number of keys (eg `1=secret&4=password`). This will decrypt any records encrypted under those managed keys. Submissions encrypted under self-supplied keys will not be decrypted. **Note**: if you are building a browser-based application, please consider the alternative `POST` endpoint, described in the following section.
+        If [Project Managed Encryption](/central-api-encryption) is being used, additional querystring parameters may be provided in the format `{keyId}={passphrase}` for any number of keys (e.g., `1=secret&4=password`). This will decrypt any records encrypted under those managed keys. Submissions encrypted under self-supplied keys will not be decrypted. **Note**: if you are building a browser-based application, please consider the alternative `POST` endpoint, described in the following section.
 
         If a passphrase is supplied but is incorrect, the entire request will fail. If a passphrase is not supplied but encrypted records exist, only the metadata for those records will be returned, and they will have a `status` of `not decrypted`.
 
-        If you are running an unsecured (`HTTP` rather than `HTTPS`) Central server, it is not a good idea to export data this way as your passphrase and the decrypted data will be sent plaintext over the network.
+        If you are running an unsecured (`HTTP` rather than `HTTPS`) Central server, it is not a good idea to export data this way as your passphrase and the decrypted data will be sent in plaintext over the network.
 
         You can use an [OData-style `$filter` query](/central-api-odata-endpoints/#data-document) to filter the submissions that will appear in the ZIP file. This is a bit awkward, since this endpoint has nothing to do with OData, but since we already must recognize the OData syntax, it is less strange overall for now not to invent a whole other one here. Only a subset of the `$filter` features are available; please see the linked section for more information.
       operationId: exportFormSubmissionsToCsv
@@ -6645,8 +6652,8 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the given
           OData query. Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
@@ -6654,7 +6661,7 @@ paths:
       - name: groupPaths
         in: query
         description: Set to false to remove group path prefixes from field header
-          names (eg `instanceID` instead of `meta-instanceID`). This behavior mimics
+          names (e.g., `instanceID` instead of `meta-instanceID`). This behavior mimics
           a similar behavior in ODK Briefcase.
         schema:
           type: boolean
@@ -6720,7 +6727,7 @@ paths:
 
         You can exclude the media attachments from the ZIP file by specifying `?attachments=false`.
 
-        And so, for this `POST` version of the Submission CSV export endpoint, the passphrases may be provided via `POST` body rather than querystring. Two formats are supported: form URL encoding (`application/x-www-form-urlencoded`) and JSON. In either case, the keys should be the `keyId`s and the values should be the `passphrase`s, as with the `GET` version above.
+        And so, for this `POST` version of the Submission CSV export endpoint, the passphrases may be provided in the `POST` body rather than in the querystring. Two formats are supported: form URL encoding (`application/x-www-form-urlencoded`) and JSON. In either case, the keys should be the `keyId`s and the values should be the `passphrase`s, as with the `GET` version above.
       operationId: exportFormSubmissionsToCsvViaPost
       parameters:
       - name: projectId
@@ -6747,8 +6754,8 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the given
           OData query. Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
@@ -6756,7 +6763,7 @@ paths:
       - name: groupPaths
         in: query
         description: Set to false to remove group path prefixes from field header
-          names (eg `instanceID` instead of `meta-instanceID`). This behavior mimics
+          names (e.g., `instanceID` instead of `meta-instanceID`). This behavior mimics
           a similar behavior in ODK Briefcase.
         schema:
           type: boolean
@@ -6821,9 +6828,9 @@ paths:
       description: |-
         _(introduced: version 1.1)_
 
-        The above submission endpoints will give you a ZIP file with the submission data in it. This is necessary to provide all the possible related repeat table files, as well as the media files associated with the submissions. But ZIP files can be difficult to work with, and many Forms have no repeats nor media attachments.
+        The above submission endpoints will give you a ZIP file with the submission data in it. This is necessary to provide all the possible related repeat table files, as well as the media files associated with the submissions. But ZIP files can be difficult to work with, and many Forms have no repeats or media attachments.
 
-        To export _just_ the root table (no repeat data nor media files), you can call this endpoint instead, which will directly give you CSV data.
+        To export _just_ the root table (no repeat data or media files), you can call this endpoint instead, which will directly give you CSV data.
 
         Please see the [above endpoint](/central-api-submission-management/#exporting-form-submissions-to-csv) for notes on dealing with Managed Encryption.
       operationId: exportRootDataToPlainCsv
@@ -6846,8 +6853,8 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the given
           OData query. Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
@@ -6890,9 +6897,9 @@ paths:
 
         This endpoint is useful only for Forms under Project Managed Encryption.
 
-        As with `GET` to `.csv` just above, this endpoint will only return CSV text data, rather than a ZIP file containing ore or more files. Please see that endpoint for further explanation.
+        As with `GET` to `.csv` just above, this endpoint will only return CSV text data, rather than a ZIP file containing one or more files. Please see that endpoint for further explanation.
 
-        As with [`POST` to `.csv.zip`](/central-api-submission-management/#exporting-form-submissions-to-csv-via-post) it allows secure submission of decryption passkeys. Please see that endpoint for more information on how to do this.
+        As with [`POST` to `.csv.zip`](/central-api-submission-management/#exporting-form-submissions-to-csv-via-post), it allows secure submission of decryption passkeys. Please see that endpoint for more information on how to do this.
       operationId: exportRootDataToPlainCsvViaPost
       parameters:
       - name: projectId
@@ -6913,8 +6920,8 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the given
           OData query. Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
@@ -7101,7 +7108,7 @@ paths:
       description: |-
         Comments have only a `body` comment text and an `actor` that made the comment.
 
-        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to return a `actor` data object alongside the `actorId` Actor ID reference.
+        This endpoint supports retrieving extended metadata; provide a header `X-Extended-Metadata: true` to return an `actor` data object alongside the `actorId` Actor ID reference.
       operationId: listComments
       parameters:
       - name: projectId
@@ -7273,7 +7280,7 @@ paths:
       description: |-
         The `Content-Type` and `Content-Disposition` will be set based on the file. For image attachments (`image/png`, `image/gif`, `image/jpeg`), `Content-Disposition` will be `inline`, allowing browsers to display them directly. For all other attachment types, `Content-Disposition` will be `attachment`.
 
-        This endpoint supports `ETag`, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in `ETag` header, you can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive `304 Not Modified` response otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in the `ETag` header. You can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: downloadAttachment
       parameters:
       - name: projectId
@@ -7671,7 +7678,7 @@ paths:
     get:
       tags:
       - Submission Versions
-      summary: Listing Version expected Attachments
+      summary: Listing a Version's expected Attachments
       description: You can retrieve the list of expected Submission attachments for
         the given version at this route, along with a boolean flag indicating whether
         the server actually has a copy of the expected file or not. If the server
@@ -7733,7 +7740,7 @@ paths:
         _currently_ uploaded against the _particular version_ of the _Submission_.
         It will not track overwritten attachments.
 
-        This endpoint supports `ETag`, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in `ETag` header, you can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive `304 Not Modified` response otherwise you'll get the latest file.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, it returns a value in the `ETag` header. You can pass this value in the header `If-None-Match` of subsequent requests. If the file has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the latest file.
       operationId: downloadVersionedAttachment
       parameters:
       - name: projectId
@@ -8582,14 +8589,14 @@ paths:
       tags:
       - Dataset Management
       summary: Creating Datasets
-      description: |- 
-        You can create a Dataset with a specific `name` within a Project. This Dataset can then be populated with Entities via the API or via Forms and Submissions, and then used by other Forms. This endpoint allows a Dataset to be created programatically without an input form.
+      description: |-
+        You can create a Dataset with a specific `name` within a Project. This Dataset can then be populated with Entities via the API or via Forms and Submissions, and then used by other Forms. This endpoint allows a Dataset to be created programmatically without an input form.
 
-        The name of a Dataset is case-sensitive in that it will keep the capitalization provided (e.g. "Trees"). But Central will not allow a second Dataset with the same name but different capitalization to be created (e.g. "trees" when "Trees" already exists).
+        The name of a Dataset is case-sensitive in that it will keep the capitalization provided (e.g., "Trees"). But Central will not allow a second Dataset with the same name but different capitalization to be created (e.g., "trees" when "Trees" already exists).
 
         By default, the Dataset will have no properties, but each Entity will have a `label` and a unique ID (`uuid`). You can add additional properties with this [related endpoint](/central-api-dataset-management/#adding-properties).
         
-        The Dataset name must follow the the same rules as XML identifiers and not start with `.` or `__`. See the [Entities XForms Specification](https://getodk.github.io/xforms-spec/entities.html#declaring-that-a-form-creates-entities) for more information.
+        The Dataset name must follow the same rules as XML identifiers and not start with `.` or `__`. See the [Entities XForms Specification](https://getodk.github.io/xforms-spec/entities.html#declaring-that-a-form-creates-entities) for more information.
       operationId: createDatasets
       parameters:
       - name: projectId
@@ -8609,7 +8616,7 @@ paths:
                 properties:
                   name:
                     type: string
-                    description: The desired name of the Dataset. Must be a valid 
+                    description: The desired name of the Dataset. Must be a valid XML identifier.
                   approvalRequired:
                     type: boolean
                     description: Control whether a Submission should be approved before an Entity is created from it.
@@ -8628,7 +8635,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DatasetMetadata'
               example:
-                name: people
+                name: Trees
                 createdAt: '2018-01-19T23:58:03.395Z'
                 projectId: 1
                 approvalRequired: false
@@ -8675,7 +8682,7 @@ paths:
         required: true
         schema:
           type: string
-        example: people
+        example: Trees
       responses:
         "200":
           description: OK
@@ -8684,7 +8691,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DatasetMetadata'
               example:
-                name: people
+                name: Trees
                 createdAt: '2018-01-19T23:58:03.395Z'
                 projectId: 1
                 approvalRequired: true
@@ -8736,7 +8743,7 @@ paths:
           required: true
           schema:
             type: string
-          example: people
+          example: trees
       requestBody:
         content:
           'application/json':
@@ -8795,7 +8802,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DatasetMetadata'
               example:
-                name: people
+                name: trees
                 createdAt: '2018-01-19T23:58:03.395Z'
                 projectId: 1
                 approvalRequired: true
@@ -8877,7 +8884,7 @@ paths:
       description: |-
         Creates a new Property with a specified name in the Dataset.
 
-        The name of a Property is case-sensitive in that it will keep the capitalization provided (e.g. "Firstname"). But Central will not allow another Property with the same name but different capitalization to be created (e.g. "FIRSTNAME" when "Firstname" already exists).
+        The name of a Property is case-sensitive in that it will keep the capitalization provided (e.g., "Firstname"). But Central will not allow another Property with the same name but different capitalization to be created (e.g., "FIRSTNAME" when "Firstname" already exists).
 
         Property names follow the same rules as form field names (valid XML identifiers) and cannot use the reserved names of `name` or `label`, or begin with the reserved prefix `__`. 
       operationId: addProperties
@@ -8933,7 +8940,7 @@ paths:
 
         If deletion is blocked, the 409 response includes a `details.prerequisites` object describing what needs to be resolved. For blocked Forms, it includes a list of the dependent Form IDs and names. For blocked Entities, it includes a `totalCount` and up to 3 example Entity UUIDs and labels.
 
-        A Form that reads a Dataset Property via an attachment may break after deleting the Property, so check any Forms that consume this Dataset as well.
+        A Form that reads a Dataset Property via an attachment may break after the Property is deleted, so check any Forms that consume this Dataset as well.
       operationId: deleteProperty
       parameters:
       - name: projectId
@@ -8989,7 +8996,7 @@ paths:
                         - formName: Registration Form
                           xmlFormId: registration
                     nonEmptyEntities:
-                      message: You can't delete this property because there are Entity(ies) with the non-empty value for the 'age'
+                      message: You can't delete this property because there are Entities with the non-empty value for the 'age'
                       details:
                         totalCount: 42
                         entities:
@@ -9007,13 +9014,13 @@ paths:
       description: |-
         Datasets (collections of Entities) can be used as Attachments in other Forms, but they can also be downloaded directly as a CSV file.
 
-        The CSV format closely matches the [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service) format, with columns for system properties such as `__id` (the Entity UUID), `__createdAt`, `__creatorName`, etc., the Entity Label `label`, and the Dataset/Entity Properties themselves. If any Property for an given Entity is blank (e.g. it was not captured by that Form or was left blank), that field of the CSV is blank.
+        The CSV format closely matches the [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service) format, with columns for system properties such as `__id` (the Entity UUID), `__createdAt`, `__creatorName`, etc., the Entity Label `label`, and the Dataset/Entity Properties themselves. If any Property for a given Entity is blank (e.g., it was not captured by that Form or was left blank), that field of the CSV is blank.
 
         The `$filter` querystring parameter can be used to filter on system-level properties, similar to how filtering in the [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service) works.
 
         The `$search` querystring parameter can be used to search entity data (user-defined properties) and the `label` field, using the same search behavior as the [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service).
 
-        This endpoint supports `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in the ETag header. If you pass that value in the If-None-Match header of a subsequent request, then if the Dataset has not been changed since the previous request, you will receive `304 Not Modified` response; otherwise you'll get the new data.
+        This endpoint supports the `ETag` header, which can be used to avoid downloading the same content more than once. When an API consumer calls this endpoint, the endpoint returns a value in the ETag header. If you pass that value in the If-None-Match header of a subsequent request, then if the Dataset has not been changed since the previous request, you will receive a `304 Not Modified` response; otherwise you'll get the new data.
       operationId: downloadDataset
       parameters:
       - name: projectId
@@ -9032,7 +9039,7 @@ paths:
         example: people
       - name: $filter
         in: query
-        description: If provided, will filter responses to those matching the query. Only system-level Entity fields are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`, `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`, `year`, `month`, `day`, `hour`, `minute`, `second`.
+        description: If provided, will filter responses to those matching the query. Only system-level Entity fields are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`, `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
         example: __system/conflict eq \'hard\'
@@ -9078,7 +9085,7 @@ paths:
 
         Returns a CSV snapshot of the Entities belonging to a soft-deleted Dataset. This is useful for exporting Entity data before the Dataset is permanently purged after 30 days in the trash.
 
-        The CSV format is identical to [Download Dataset](/central-api-dataset-management/#download-dataset), except the filename will have a `-deleted` suffix (e.g. `people-deleted.csv`).
+        The CSV format is the same as that returned by [Download Dataset](/central-api-dataset-management/#download-dataset), except the filename will have a `-deleted` suffix (e.g., `people-deleted.csv`).
 
         This endpoint uses the numeric Dataset ID rather than the Dataset name because the name alone is not sufficient to unambiguously identify a deleted Dataset (the same name could be reused). The numeric ID can be retrieved by [listing Datasets with `?deleted=true`](/central-api-dataset-management/#listing-datasets).
 
@@ -9113,7 +9120,7 @@ paths:
       - Entity Management
       summary: Entities Metadata
       description: |-
-        This endpoint returns a list of the Entities of a Dataset. Please note that this endpoint only returns metadata of the entities not the data. If you want to get the data of all entities then please refer to [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service)
+        This endpoint returns a list of the Entities of a Dataset. Please note that this endpoint returns only Entity metadata, not Entity data. If you want to get the data of all entities then please refer to the [OData Dataset Service](/central-api-odata-endpoints/#odata-dataset-service)
         You can provide `?deleted=true` to get only deleted entities.
       
       operationId: entitiesMetadata
@@ -9377,7 +9384,7 @@ paths:
         description: Impose a limit on the number of entities to extract geoinformation from.
       - name: $filter
         in: query
-        description: If provided, will filter responses to those matching the query. Only system-level Entity fields are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`, `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`, `year`, `month`, `day`, `hour`, `minute`, `second`.
+        description: If provided, will filter responses to those matching the query. Only system-level Entity fields are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`, `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
         example: __system/conflict eq \'hard\'
@@ -9487,13 +9494,13 @@ paths:
 
         The data and label of an Entity are found in the `currentVersion` object under `data` and `label` respectively. The `currentVersion` object also contains version-specific metadata fields such as `version`, `baseVersion`, details about conflicts that version introduced, etc. See the [versions](/central-api-entity-management/#listing-versions) endpoint for more details.
 
-        The Entity also contains top-level system metadata such as `uuid`, `createdAt` and `updatedAt` timestamps, and `creatorId` (or full `creator` if extended metadata is requested).
+        The Entity also contains top-level system metadata such as `uuid`, `createdAt` and `updatedAt` timestamps, and `creatorId` (or a full `creator` if extended metadata is requested).
 
         **Conflicts**
 
         An Entity's metadata also has a `conflict` field, which indicates the current conflict status of the Entity. The value of a conflict can either be:
           * `null`. The Entity does not have conflicting versions.
-          * `soft`. The Entity has a version that was based on a version other than the version immediately prior to it. (The specified `baseVerson` was not the latest version on the server.)
+          * `soft`. The Entity has a version that was based on a version other than the version immediately prior to it. (The specified `baseVersion` was not the latest version on the server.)
           * `hard`. The Entity has a version that was based on a version other than the version immediately prior to it. Further, that version updated the same property as another update.
 
         If an Entity has a conflict, it can be marked as resolved. After that, the conflict field will be null until a new conflicting version is received.
@@ -9605,7 +9612,7 @@ paths:
       - Entity Management
       summary: Updating an Entity
       description: |-
-        This endpoint is used to update the label or the properties (passed as JSON in the request body) of an Entity. You only need to include the properties you wish to update. To unset the value of any property, you can set it to empty string (""). The label must be a non-empty string. Setting a property to `null` will throw an error. Attempting to update a property that doesn't exist in the Dataset will throw an error. 
+        This endpoint is used to update the label or the properties (passed as JSON in the request body) of an Entity. You only need to include the properties you wish to update. To unset the value of any property, you can set it to an empty string (""). The label must be a non-empty string. Setting a property to `null` will throw an error. Attempting to update a property that doesn't exist in the Dataset will throw an error. 
 
         **Specifying a base version**
 
@@ -9613,7 +9620,7 @@ paths:
 
         **Resolving a conflict**
 
-        You can also use this endpoint to resolve an Entity conflict by passing the `resolve=true` query parameter, in which case providing data in the request body is optional. When not providing new data, only the `conflict` status from the Entity will be cleared and no new version will be created. When providing data, the `conflict` will be cleared and an updated version of the Entity will be added.
+        You can also use this endpoint to resolve an Entity conflict by passing the `resolve=true` query parameter, in which case providing data in the request body is optional. If you do not provide new data, only the `conflict` status from the Entity will be cleared and no new version will be created. If you provide data, the `conflict` will be cleared and an updated version of the Entity will be added.
       operationId: updateEntity
       parameters:
       - name: projectId
@@ -9712,8 +9719,8 @@ paths:
       tags:
       - Entity Management
       summary: Deleting an Entity
-      description: Use this API to delete an Entity. With this API, Entity is soft-deleted,
-        which means it is still in the database and you can retreive it by passing
+      description: Use this API to delete an Entity. With this API, the Entity is soft-deleted,
+        which means it is still in the database and you can retrieve it by passing
         `?deleted=true` to [GET /projects/:id/datasets/:name/entities](/central-api-entity-management/#entities-metadata).
       operationId: deleteEntity
       parameters:
@@ -10208,7 +10215,7 @@ paths:
         example: "7"
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10256,7 +10263,7 @@ paths:
 
         * Central supports the `HEAD` request preflighting recommended by the specification, but does not require it. Because our supported authentication methods do not follow the try/retry pattern, only preflight your request if you want to read the `X-OpenRosa-Accept-Content-Length` header or are concerned about the other issues listed in the standards document, like proxies.
 
-        * As stated in the standards document, it is possible to submit multimedia attachments with the `Submission` across multiple `POST` requests to this API. _However_, we impose the additional restriction that the Submission XML (`xml_submission_file`) _may not change_ between requests. If Central sees a Submission with an `instanceId` it already knows about but the XML has changed in any way, it will respond with a `409 Conflict` error and reject the submission. Additionally, a `409 Conflict` error is returned if the Submission has been deleted in Central while attempting to send further POST requests.
+        * As stated in the standards document, it is possible to submit multimedia attachments with the `Submission` across multiple `POST` requests to this API. _However_, we impose the additional restriction that the Submission XML (`xml_submission_file`) _may not change_ between requests. If Central sees a Submission with an `instanceId` it already knows about but the XML has changed in any way, it will respond with a `409 Conflict` error and reject the submission. Additionally, a `409 Conflict` error is returned if you attempt to send further POST requests after the Submission has been deleted in Central.
 
         * Central will never return a `202` in any response from this API.
 
@@ -10282,7 +10289,7 @@ paths:
         example: "7"
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10344,7 +10351,7 @@ paths:
 
         [Offline Entities support](https://forum.getodk.org/t/openrosa-spec-proposal-support-offline-entities/48052):
 
-        * If an attachment is linked to a Dataset, then `type="entityList"` attribute is added to the `mediaFile` element. If the Dataset requires approval of Submission to create new Entity then `type="approvalEntityList"` is added instead.
+        * If an attachment is linked to a Dataset, then the `type="entityList"` attribute is added to the `mediaFile` element. If the Dataset requires approval of a Submission to create a new Entity then `type="approvalEntityList"` is added instead.
 
         * `integrityUrl` is also returned for the attachments that are linked to a Dataset.
       operationId: openrosaGetFormManifest
@@ -10365,7 +10372,7 @@ paths:
         example: simple
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10406,9 +10413,7 @@ paths:
       description: |-
         _(introduced: version 2025.1)_
 
-        This is the fully standards-compliant implementation of the Entities Integrity API as described in [OpenRosa spec proposal: support offline Entities](https://forum.getodk.org/t/openrosa-spec-proposal-support-offline-entities/48052).
-
-        This returns the `deleted` flag of the Entities requested through `id` query parameter. If no `id` is provided then all Entities are return.
+        See [OpenRosa specification](/openrosa-integrity/#integrity-request)
       operationId: openrosaCheckDatasetIntegrity
       parameters:
       - name: projectId
@@ -10427,14 +10432,14 @@ paths:
         example: people
       - name: id
         in: query
-        description: The comma separated UUIDs of the Entities
+        description: The comma-separated UUIDs of the Entities (required)
         required: true
         schema:
           type: string
         example: 6fdfa3b6-64fb-46cf-b98c-c92b57f914b1,97717278-2bf8-4565-88b2-711c88d66e75
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10491,7 +10496,7 @@ paths:
         example: simple
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10548,7 +10553,7 @@ paths:
         example: simple
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10621,7 +10626,7 @@ paths:
         example: simple
       - name: X-OpenRosa-Version
         in: header
-        description: e.g. 1.0
+        description: e.g., 1.0
         schema:
           type: string
         example: "1.0"
@@ -10949,7 +10954,7 @@ paths:
       description: |-
         The data documents are JSON representations of each table of `Submission` data. They follow the [corresponding specification](http://docs.oasis-open.org/odata/odata-json-format/v4.01/odata-json-format-v4.01.html), but apart from the representation of geospatial data as GeoJSON rather than the ODK proprietary format, the output here should not be surprising. If you are looking for JSON output of Submission data, this is the best place to look.
 
-        The `$top` and `$skip` querystring parameters, specified by OData, apply `limit` and `offset` operations to the data, respectively. The `$count` parameter, also an OData standard, will annotate the response data with the total row count, regardless of the scoping requested by `$top` and `$skip`. If `$top` parameter is provided in the request then the response will include `@odata.nextLink` that you can use as is to fetch the next set of data. As of ODK Central v2023.4, `@odata.nextLink` contains a `$skiptoken` (an opaque cursor), which allows you to page through Submissions with a consistent offset, even while new Submissions are being created.
+        The `$top` and `$skip` querystring parameters, specified by OData, apply `limit` and `offset` operations to the data, respectively. The `$count` parameter, also an OData standard, will annotate the response data with the total row count, regardless of the scoping requested by `$top` and `$skip`. If the `$top` parameter is provided in the request then the response will include an `@odata.nextLink` that you can use as is to fetch the next set of data. As of ODK Central v2023.4, `@odata.nextLink` contains a `$skiptoken` (an opaque cursor), which allows you to page through Submissions with a consistent offset, even while new Submissions are being created.
 
         While paging is possible through these parameters, it will not greatly improve the performance of exporting data. ODK Central prefers to bulk-export all of its data at once if possible.
 
@@ -10966,15 +10971,15 @@ paths:
         | Review State                             | `reviewState` | `__system/reviewState`    |
         | Submission Delete Timestamp (v2024.3)    | `deletedAt`   | `__system/deletedAt`      |
 
-        You can use `$root` expression to filter subtables (repeats) by Submission Metadata, you'll have to prefix above fields by `$root/Submissions/` in the filter criteria. For example, to filter a repeat table by Submission Timestamp you can pass `$filter=$root/Submissions/__system/submissionDate ge 2020-02-01T00:00:00.000Z` in the query parameter.
+        You can use the `$root` expression to filter subtables (repeats) by Submission Metadata. You'll have to prefix the above fields with `$root/Submissions/` in the filter criteria. For example, to filter a repeat table by Submission Timestamp you can pass `$filter=$root/Submissions/__system/submissionDate ge 2020-02-01T00:00:00.000Z` in the query parameter.
 
         Note that the `submissionDate` has a time component. This means that any comparisons you make need to account for the full time of the submission. It might seem like `$filter=__system/submissionDate le 2020-01-31` would return all results on or before 31 Jan 2020, but in fact only submissions made before midnight of that day would be accepted. To include all of the month of January, you need to filter by either `$filter=__system/submissionDate lt 2020-02-01T00:00:00.000Z` or `$filter=__system/submissionDate lt 2020-02-01`. Remember also that you can [query by a specific timezone](https://en.wikipedia.org/wiki/ISO_8601#Time_offsets_from_UTC).
 
         Please see the [OData documentation](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358948) on `$filter` [operations](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#sec_BuiltinFilterOperations) and [functions](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#sec_BuiltinQueryFunctions) for more information.
 
-        As of ODK Central v1.2, you can use `$expand=*` to expand all repeat repetitions. This is helpful if you'd rather get one nested JSON data payload of all hierarchical data, rather than retrieve each of repeat as a separate flat table with references.
+        As of ODK Central v1.2, you can use `$expand=*` to expand all repeat repetitions. This is helpful if you'd rather get one nested JSON data payload of all hierarchical data, rather than retrieve each repeat as a separate flat table with references.
 
-        The _nonstandard_ `$wkt` querystring parameter may be set to `true` to request that geospatial data is returned as a [Well-Known Text (WKT) string](https://en.wikipedia.org/wiki/Well-known_text) rather than a GeoJSON structure. This exists primarily to support Tableau, which cannot yet read GeoJSON, but you may find it useful as well depending on your mapping software. **Please note** that both GeoJSON and WKT follow a `(lon, lat, alt)` coördinate ordering rather than the ODK-proprietary `lat lon alt`. This is so that the values map neatly to `(x, y, z)`. GPS accuracy information is not a part of either standards specification, and so is presently omitted from OData output entirely. GeoJSON support may come in a future version.
+        The _nonstandard_ `$wkt` querystring parameter may be set to `true` to request that geospatial data is returned as a [Well-Known Text (WKT) string](https://en.wikipedia.org/wiki/Well-known_text) rather than a GeoJSON structure. This exists primarily to support Tableau, which cannot yet read GeoJSON, but you may find it useful as well depending on your mapping software. **Please note** that both GeoJSON and WKT follow a `(lon, lat, alt)` coordinate ordering rather than the ODK-proprietary `lat lon alt`. This is so that the values map neatly to `(x, y, z)`. GPS accuracy information is not a part of either standards specification, and so is presently omitted from OData output entirely. GeoJSON support may come in a future version.
 
         As of ODK Central v2022.3, the [`$select` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358942) is supported with some limitations:
 
@@ -10982,7 +10987,7 @@ paths:
 
         + Child properties of repeats can't be requested using `$select`
 
-        As of ODK Central v2024.1, the [`$orderby` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358952) is now supported, and can sort on the same fields as `$filter`, noted above. The order can be specified as `ASC` (ascending) or `DESC` (descending), which are case-insensitive. Multiple sort expressions can be used together, separated by commas, e.g. `$orderby=__system/submitterId ASC, __system/reviewState DESC`.
+        As of ODK Central v2024.1, the [`$orderby` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358952) is now supported, and can sort on the same fields as `$filter`, noted above. The order can be specified as `ASC` (ascending) or `DESC` (descending), which are case-insensitive. Multiple sort expressions can be used together, separated by commas, e.g., `$orderby=__system/submitterId ASC, __system/reviewState DESC`.
 
         As the vast majority of clients only support the JSON OData format, that is the only format ODK Central offers.
       operationId: dataDocument
@@ -11042,15 +11047,15 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the query.
           Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
         example: year(__system/submissionDate) lt year(now())
       - name: '$orderby'
         in: query
-        description: If provided, will sort responses according to specified order expression. Only the same fields as `$filter` above can be used to sort. Multiple expressions can be used together.
+        description: If provided, will sort responses according to the specified order expression. Only the same fields as `$filter` above can be used to sort. Multiple expressions can be used together.
         schema:
           type: string
         example: __system/submitterId asc, __system/updatedAt desc
@@ -11163,7 +11168,7 @@ paths:
                 code: "501.1"
                 message: The requested feature $unsupported is not supported by this
                   server.
-  /dl/projects{projectId}/forms/{xmlFormId}/submissions/{instanceId}/attachments/{filename}:
+  /dl/projects/{projectId}/forms/{xmlFormId}/submissions/{instanceId}/attachments/{filename}:
     get:
       tags:
       - OData Form Service
@@ -11177,7 +11182,7 @@ paths:
 
         To help manage this, the frontend provides a `/dl` path that allows file download. Just take a normal attachment download path and replace the `/v1` near the beginning of the path with `/dl`, and the user will be taken to a page managed by the Central administration website that will ensure the user is logged in, and offer the file as a download.
 
-        Because this `/dl` path returns a web page that causes a file download rather than directly returning the media file in question, it cannot be used to directly embed or retrieve these files, for example in a `<img>` tag.
+        Because this `/dl` path returns a web page that causes a file download rather than directly returning the media file in question, it cannot be used to directly embed or retrieve these files, for example in an `<img>` tag.
       operationId: dataDownloadPath
       parameters:
       - name: projectId
@@ -11469,7 +11474,7 @@ paths:
       description: |-
         A data document is the straightforward JSON representation of all the `Entities` in a `Dataset`.
 
-        The `$top` and `$skip` querystring parameters, specified by OData, apply `limit` and `offset` operations to the data, respectively. The `$count` parameter, also an OData standard, will annotate the response data with the total row count, regardless of the scoping requested by `$top` and `$skip`. If `$top` parameter is provided in the request then the response will include `@odata.nextLink` that you can use as is to fetch the next set of data. As of ODK Central v2023.4, `@odata.nextLink` contains a `$skiptoken` (an opaque cursor) to better paginate around deleted Entities.
+        The `$top` and `$skip` querystring parameters, specified by OData, apply `limit` and `offset` operations to the data, respectively. The `$count` parameter, also an OData standard, will annotate the response data with the total row count, regardless of the scoping requested by `$top` and `$skip`. If the `$top` parameter is provided in the request then the response will include an `@odata.nextLink` that you can use as is to fetch the next set of data. As of ODK Central v2023.4, `@odata.nextLink` contains a `$skiptoken` (an opaque cursor) to better paginate around deleted Entities.
 
         The [`$filter` querystring parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358948) can be used to filter certain data fields in the system-level schema, but not the Dataset properties. The operators `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `not`, `and`, and `or` are supported. The built-in functions `now`, `year`, `month`, `day`, `hour`, `minute`, `second` are supported.
 
@@ -11484,13 +11489,13 @@ paths:
         | Entity Conflict         | `__system/conflict`  |
         | Entity Delete Timestamp | `__system/deletedAt` |
 
-        Note that `createdAt`, `updatedAt` and `deletedAt` are time components. This means that any comparisons you make need to account for the full time of the entity. It might seem like `$filter=__system/createdAt le 2020-01-31` would return all results on or before 31 Jan 2020, but in fact only entities made before midnight of that day would be accepted. To include all of the month of January, you need to filter by either `$filter=__system/createdAt lt 2020-02-01T00:00:00.000Z` or `$filter=__system/createdAt lt 2020-02-01`. Remember also that you can [query by a specific timezone](https://en.wikipedia.org/wiki/ISO_8601#Time_offsets_from_UTC).
+        Note that `createdAt`, `updatedAt` and `deletedAt` have time components. This means that any comparisons you make need to account for the full time of the entity. It might seem like `$filter=__system/createdAt le 2020-01-31` would return all results on or before 31 Jan 2020, but in fact only entities made before midnight of that day would be accepted. To include all of the month of January, you need to filter by either `$filter=__system/createdAt lt 2020-02-01T00:00:00.000Z` or `$filter=__system/createdAt lt 2020-02-01`. Remember also that you can [query by a specific timezone](https://en.wikipedia.org/wiki/ISO_8601#Time_offsets_from_UTC).
 
         Please see the [OData documentation](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358948) on `$filter` [operations](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#sec_BuiltinFilterOperations) and [functions](http://docs.oasis-open.org/odata/odata/v4.01/cs01/part1-protocol/odata-v4.01-cs01-part1-protocol.html#sec_BuiltinQueryFunctions) for more information.
 
-        The [`$select` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358942) will return just the fields you specify and is supported on `__id`, `__system`, `__system/creatorId`, `__system/createdAt` and `__system/updatedAt`, as well as on user defined properties.
+        The [`$select` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358942) will return just the fields you specify and is supported on `__id`, `__system`, `__system/creatorId`, `__system/createdAt` and `__system/updatedAt`, as well as on user-defined properties.
 
-        The [`$orderby` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358952) will return Entities sorted by different fields, which come from the same list used by `$filter`, as noted above. The order can be specified as `ASC` (ascending) or `DESC` (descending), which are case-insensitive. Multiple sort expressions can be used together, separated by commas, e.g. `$orderby=__system/creatorId ASC, __system/conflict DESC`.
+        The [`$orderby` query parameter](http://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#_Toc31358952) will return Entities sorted by different fields, which come from the same list used by `$filter`, as noted above. The order can be specified as `ASC` (ascending) or `DESC` (descending), which are case-insensitive. Multiple sort expressions can be used together, separated by commas, e.g., `$orderby=__system/creatorId ASC, __system/conflict DESC`.
 
         The [`$search` query parameter](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_SystemQueryOptionsearch) can be used to search entity data (user-defined properties) and the `label` field. Central does not implement the OData specification's suggested search techniques—such as `AND`, `NOT`, and parentheses grouping—exactly as described. Instead, the search behavior is similar to that of a web search engine:
 
@@ -11499,7 +11504,7 @@ paths:
         - Quoted text (e.g., `"quoted text"`) searches for entities containing the **exact** phrase.
         - A dash (`-`) before a word excludes entities that contain that word (logical NOT).
 
-        The `viewAs` query parameter can be used to preview what a specific Actor would receive, based on the Dataset's access filter (`ownerOnly` or property rules). Pass a numeric Actor ID as the value. This is intended to preview what an App User or Public Link would see when fetching these Entities as a Form Attachment. This parameter can be combined with other filters, e.g. to see the subset of an Actor's Entities that also match a given `$filter` or `$search` expression.
+        The `viewAs` query parameter can be used to preview what a specific Actor would receive, based on the Dataset's access filter (`ownerOnly` or property rules). Pass a numeric Actor ID as the value. This is intended to preview what an App User or Public Link would see when fetching these Entities as a Form Attachment. This parameter can be combined with other filters, e.g., to see the subset of an Actor's Entities that also match a given `$filter` or `$search` expression.
 
         As the vast majority of clients only support the JSON OData format, that is the only format ODK Central offers.
       operationId: dataDocumentForDataset
@@ -11543,15 +11548,15 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the query.
           Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
         example: year(__system/createdAt) lt year(now())
       - name: '$orderby'
         in: query
-        description: If provided, will sort responses according to specified order expression. Only the same fields as `$filter` above can be used to sort. Multiple expressions can be used together.
+        description: If provided, will sort responses according to the specified order expression. Only the same fields as `$filter` above can be used to sort. Multiple expressions can be used together.
         schema:
           type: string
         example: __system/creatorId asc, __system/updatedAt desc
@@ -11587,15 +11592,15 @@ paths:
                 value:
                 - __id: uuid:85cb9aff-005e-4edd-9739-dc9c1a829c44
                   label: 25cm purpleheart                  
-                  geometry: 32.7413996 -117.1394617 53.80000305175781 13.933,
-                  species: purpleheart,
-                  circumference_cm: 2
+                  geometry: 32.7413996 -117.1394617 53.80000305175781 13.933
+                  species: purpleheart
+                  circumference_cm: 25
                   __system:
                     createdAt: '2022-12-09T19:41:16.478Z'
                     creatorId: 39
                     creatorName: Tree surveyor
-                    updates: 1,
-                    updatedAt: '2023-04-31T19:41:16.478Z'
+                    updates: 1
+                    updatedAt: '2023-04-30T19:41:16.478Z'
                     deletedAt: null
                     version: 1
                     conflict: null
@@ -11605,14 +11610,14 @@ paths:
                     createdAt: '2023-04-09T19:10:16.128Z'
                     creatorId: 39
                     creatorName: Tree surveyor
-                    updates: 1,
-                    updatedAt: '2023-04-31T19:41:16.478Z'
+                    updates: 1
+                    updatedAt: '2023-04-30T19:41:16.478Z'
                     deletedAt: null
                     version: 2
                     conflict: null
-                  geometry: 47.722581 18.562111 0 0,
-                  species: mora,
-                  circumference_cm: 345            
+                  geometry: 47.722581 18.562111 0 0
+                  species: mora
+                  circumference_cm: 345
         "406":
           description: Not Acceptable
           content:
@@ -11946,8 +11951,8 @@ paths:
         in: query
         description: If provided, will filter responses to those matching the query.
           Only [certain fields](/central-api-odata-endpoints/#data-document)
-          are available to reference. The operators `lt`, `le`, `eq`, `neq`, `ge`,
-          `gt`, `not`, `and`, and `or` are supported, and the built-in functions `now`,
+          are available to reference. The operators `lt`, `le`, `eq`, `ne`, `ge`,
+          `gt`, `not`, `and`, and `or` are supported, as are the built-in functions `now`,
           `year`, `month`, `day`, `hour`, `minute`, `second`.
         schema:
           type: string
@@ -12358,9 +12363,9 @@ paths:
       description: |-
         This resource allows access to those log entries, with some paging and filtering options. These are provided by querystring parameters: `action` allows filtering by the action types listed above, `start` and `end` allow filtering by log timestamp (see below), and `limit` and `offset` control paging. If no paging parameters are given, the server will attempt to return every audit log entry that it has.
 
-        The `start` and `end` parameters work based on exact timestamps, given in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. It is possible to provide just a datestring (eg `2000-01-01`), in which case midnight will be inferred. But this value alone leaves the timezone unspecified. When no timezone is given, the server's local time will be used: the standard [Docker deployment](https://docs.getodk.org/central-install/) will always set server local time to UTC, but installations may have been customized, and there is no guarantee the UTC default hasn't been overridden.
+        The `start` and `end` parameters work based on exact timestamps, given in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. It is possible to provide just a datestring (e.g., `2000-01-01`), in which case midnight will be inferred. But this value alone leaves the timezone unspecified. When no timezone is given, the server's local time will be used: the standard [Docker deployment](https://docs.getodk.org/central-install/) will always set server local time to UTC, but installations may have been customized, and there is no guarantee the UTC default hasn't been overridden.
 
-        For this reason, **we recommend always setting a timezone** when querying based on `start` and `end`: either by appending a `z` to indicate UTC (eg `2000-01-01z`) or by explicitly specifying a timezone per ISO 8601 (eg `2000-01-01+08`). The same applies for full timestamps (eg `2000-01-01T12:12:12z`, `2000-01-01T12:12:12+08`).
+        For this reason, **we recommend always setting a timezone** when querying based on `start` and `end`: either by appending a `z` to indicate UTC (e.g., `2000-01-01z`) or by explicitly specifying a timezone per ISO 8601 (e.g., `2000-01-01+08`). The same applies for full timestamps (e.g., `2000-01-01T12:12:12z`, `2000-01-01T12:12:12+08`).
 
         `start` may be given without `end`, and vice versa, in which case the timestamp filter will only be bounded on the specified side. `start` is inclusive, and `end` is exclusive (`>=` and `<`, respectively).
 
@@ -12447,7 +12452,7 @@ paths:
       - Direct Backup
       summary: Using an Encryption Passphrase
       description: |-
-        Use the `POST` verb to start a direct download ad-hoc backup. You will want to supply a `passphrase` with your chosen encryption passphrase. It is possible to omit this, in which case the backup will still be encrypted, but it will decrypt given an empty passphrase.
+        Use the `POST` verb to start an ad-hoc backup and download it directly. You will want to supply a `passphrase` with your chosen encryption passphrase. It is possible to omit this, in which case the backup will still be encrypted, but it will decrypt given an empty passphrase.
 
         Please see the section notes above about the long-running nature of this endpoint.
       operationId: useEncryptionPassphrase
@@ -12676,7 +12681,7 @@ components:
         description:
           type: string
           example: Description of this Project to show on Central.
-          description: The description of the Project, which is rendered as Markdown on Frontend.
+          description: The description of the Project, which is rendered as Markdown in the frontend.
         keyId:
           type: number
           example: 3
@@ -13058,7 +13063,7 @@ components:
         enketoId:
           type: string
           description: If it exists, this is the survey ID of this Form on Enketo
-            at `/-`. This will be the ID of the published version if it exists, otherwise
+            at `/-`. This will be the ID of the published version if it exists; otherwise
             it will be the draft ID. Only a cookie-authenticated user may access the
             preview through Enketo.
           example: abcdef
@@ -13117,7 +13122,7 @@ components:
               description: ISO date format. The timestamp of the most recent submission, if any.
             createdBy:
               $ref: '#/components/schemas/Actor'
-              description: The full information of the Actor who created this Form.
+              description: The full details of the Actor who created this Form.
             excelContentType:
               type: string
               description: If the Form was created by uploading an Excel file, this field contains the MIME type of that file.
@@ -13179,12 +13184,12 @@ components:
         datasetExists:
           type: boolean
           example: true
-          description: Whether attachment is linked to a Dataset.
+          description: Whether the attachment is linked to a Dataset.
         size:
           type: integer
           nullable: true
           example: 4096
-          description: The size of the uploaded file in bytes. Only present when `blobExists` is `true`. May be `null` for files on external blob store uploaded before version 2026.3.
+          description: The size of the uploaded file in bytes. Only present when `blobExists` is `true`. May be `null` for files in an external blob store uploaded before version 2026.3.
         updatedAt:
           type: string
           example: '2018-03-21T12:45:02.312Z'
@@ -13312,7 +13317,7 @@ components:
       properties:
         dataset:
           type: boolean
-          description: true for linking Dataset and false for unlinking Dataset.
+          description: Use `true` to link the Dataset and `false` to unlink it.
           example: true
     PublicLink:
       allOf:
@@ -13381,7 +13386,7 @@ components:
         public:
           type: string
           example: bcFeKDF3Sg8W91Uf5uxaIlM2uK0cUN9tBSGoASbC4LeIPqx65+6zmjbgUnIyiLzIjrx4CAaf9Y9LG7TAu6wKPqfbH6ZAkJTFSfjLNovbKhpOQcmO5VZGGay6yvXrX1TFW6C6RLITy74erxfUAStdtpP4nraCYqQYqn5zD4/1OmgweJt5vzGXW2ch7lrROEQhXB9lK+bjEeWx8TFW/+6ha/oRLnl6a2RBRL6mhwy3PoByNTKndB2MP4TygCJ/Ini4ivk74iSqVnoeuNJR/xUcU+kaIpZEIjxpAS2VECJU9fZvS5Gt84e5wl/t7bUKu+dlh/cUgHfk6+6bwzqGQYOe5A==
-          description: The base64-encoded public key, with PEM envelope removed.
+          description: The base64-encoded public key, with the PEM envelope removed.
         managed:
           type: boolean
           example: true
@@ -13617,7 +13622,7 @@ components:
         received:
           type: number
           example: 3
-          description: The number of submissions receieved with no other review state.
+          description: The number of submissions received with no other review state.
         hasIssues:
           type: number
           example: 2
@@ -13653,14 +13658,14 @@ components:
       properties:
         new:
           type: string
-          description: The new value of this node, which can either be a simple string, or JSON string representing a larger structural change to the Submission XML. It can also be null if this field no longer exists in the Submission.
+          description: The new value of this node, which can either be a simple string or a JSON string representing a larger structural change to the Submission XML. It can also be null if this field no longer exists in the Submission.
         old:
           type: string
           description: The old value of this node, with similar properties to `new`. It can be null if this field did not exist previously.
         path:
           type: array
           items: {}
-          description: An array representing the path (XPath) in the Submission tree for this node. It does not include the outermost path `data`. For elements that are part of repeat groups, the path element is the node name and the index (starting at 0), e.g. ['child', 2] is the third child.
+          description: An array representing the path (XPath) in the Submission tree for this node. It does not include the outermost path `data`. For elements that are part of repeat groups, the path element is the node name and the index (starting at 0), e.g., ['child', 2] is the third child.
     Audit:
       type: object
       required:
