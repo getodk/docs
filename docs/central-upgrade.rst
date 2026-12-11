@@ -61,11 +61,11 @@ Upgrade steps
 .. code-block:: bash
 
   $ cd central
-  $ git pull
+  $ (umask 022 && git pull)
 
 .. note::
 
-  If you've made local changes you want to keep, run ``git stash``, then ``git pull``, and then ``git stash pop``. This temporarily saves your changes, gets the latest code from ODK, then reapplies your changes.
+  If you've made local changes you want to keep, run ``(umask 022 && git stash && git pull && git stash pop)``. This temporarily saves your changes, gets the latest code from ODK, then reapplies your changes.
 
 3. **Get the latest server**.
 
@@ -573,7 +573,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
 
         .. code-block:: bash
 
-          $ git stash
+          $ (umask 022 && git stash)
 
 
 #. **Determine whether the server you are upgrading is using a custom database** (e.g. externally hosted on Azure, AWS, etc.) or the default one:
@@ -596,7 +596,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
    
           .. code-block:: bash
    
-             $ git pull
+             $ (umask 022 && git pull)
    
        #. **Get the latest server.**
    
@@ -622,7 +622,7 @@ This is *critical infrastructure upgrade*. In particular, it upgrades the includ
 
           .. code-block:: bash
 
-             $ git stash pop
+             $ (umask 022 && git stash pop)
 
        #. **Build from the latest code you just fetched.**
    
@@ -735,7 +735,7 @@ Upgrading to Central v1.5
 
 In v1.5.3, we updated Central's Sentry configuration to match a change to the Sentry API. If you have not changed your :ref:`Sentry configuration <central-install-digital-ocean-sentry>`, then you do not need to do anything special.
 
-If you have changed your Sentry configuration, that means that you have modified ``files/service/config.json.template``. If you run the ``git pull`` command, then you will see an error message like the following:
+If you have changed your Sentry configuration, that means that you have modified ``files/service/config.json.template``. If you run the ``(umask 022 && git pull)`` command, then you will see an error message like the following:
 
 .. code-block:: bash
 
@@ -743,12 +743,12 @@ If you have changed your Sentry configuration, that means that you have modified
          files/service/config.json.template
  Please commit your changes or stash them before you merge.
 
-Don't worry, nothing bad happens if you see this. To get around this error, run this set of commands instead of ``git pull``:
+Don't worry, nothing bad happens if you see this. To get around this error, run this set of commands instead of ``(umask 022 && git pull)``:
 
 .. code-block:: bash
 
  mv files/service/config.json.template config-tmp
- git pull
+ (umask 022 && git pull)
  mv config-tmp files/service/config.json.template
 
 If you see an error message when you run this set of commands, copy and paste your entire console session into a `forum thread <https://forum.getodk.org/c/support/6>`_ and someone will help you out.
@@ -788,7 +788,7 @@ Upgrading to Central v1.2
 
 In v1.2, we added some advanced features to Central's server configuration. These features will not be meaningful to most users. However, because we would like to make this change and further improvements in the future, we have modified the template ``.env`` configuration file you set up during installation.
 
-Since you have made your own changes to the ``.env`` file to set Central up for your environment, you will see an error message when you run the ``git pull`` command:
+Since you have made your own changes to the ``.env`` file to set Central up for your environment, you will see an error message when you run the ``(umask 022 && git pull)`` command:
 
 .. code-block:: bash
 
@@ -796,12 +796,12 @@ Since you have made your own changes to the ``.env`` file to set Central up for 
          .env
  Please commit your changes or stash them before you merge.
 
-Don't worry, nothing bad happens if you see this. To get around this error, run this set of commands instead of ``git pull``:
+Don't worry, nothing bad happens if you see this. To get around this error, run this set of commands instead of ``(umask 022 && git pull)``:
 
 .. code-block:: bash
 
  mv .env env-tmp
- git pull
+ (umask 022 && git pull)
  mv env-tmp .env
 
 Afterwards, ``git status`` should not say anything about the ``.env`` file at all and you can continue with the upgrade instructions above. 
@@ -846,7 +846,7 @@ To build from source:
 
      FRONTEND_BUILD_MODE=source
 
-#. Make sure you have a folder named ``client`` with the Central frontend source in your ``central`` directory. If you are upgrading from a version prior to v2026.2, it will already be there. If you are installing a new version, you will need to ``git clone https://github.com/getodk/central-frontend/ client`` from your ``central`` directory.
+#. Make sure you have a folder named ``client`` with the Central frontend source in your ``central`` directory. If you are upgrading from a version prior to v2026.2, it will already be there. If you are installing a new version, you will need to ``(umask 022 && git clone https://github.com/getodk/central-frontend/ client)`` from your ``central`` directory.
 
 #. Build
 
@@ -865,6 +865,6 @@ Each time you upgrade Central, you will also need to update the frontend source 
 .. code-block:: bash
 
    $ cd central/client
-   $ git stash
-   $ git pull
-   $ git checkout v2026.3.0
+   $ (umask 022 && git stash)
+   $ (umask 022 && git pull)
+   $ (umask 022 && git checkout v2026.3.0)
